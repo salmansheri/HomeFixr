@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: homefixr-backend
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  docker:
+    compose:
+      lifecycle-management: start-only
+      readiness:
+        timeout: 5m # grafana-lgtm is slow on its first start
+
+server:
+  port: ${PORT:8090}
+  error:
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  tracing:
+    sampling:
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  paths-to-match: /api/**
+
+homefixr:
+  cors:
+    # Expo web dev server and the admin panel. Override per environment with HOMEFIXR_CORS_ALLOWED_ORIGINS.
+    allowed-origins: http://localhost:8081,http://localhost:3000

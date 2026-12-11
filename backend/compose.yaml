@@ -1,0 +1,29 @@
+# Local dev services. Spring Boot starts these automatically on `spring-boot:run`
+# (spring-boot-docker-compose) and wires the connections; no URLs in config needed.
+services:
+  postgres:
+    image: 'postgis/postgis:17-3.5'
+    environment:
+      - 'POSTGRES_DB=homefixr'
+      - 'POSTGRES_USER=homefixr'
+      - 'POSTGRES_PASSWORD=homefixr'
+    labels:
+      - 'org.springframework.boot.service-connection=postgres'
+    ports:
+      - '5433:5432' # 5432 is used by a local PostgreSQL
+    volumes:
+      - 'postgres-data:/var/lib/postgresql/data'
+  redis:
+    image: 'redis:7-alpine'
+    ports:
+      - '6380:6379' # 6379 is used by a local Redis
+  # Traces, metrics and logs (Grafana on http://localhost:3001, admin/admin).
+  grafana-lgtm:
+    image: 'grafana/otel-lgtm:latest'
+    ports:
+      - '3001:3000'
+      - '4317:4317'
+      - '4318:4318'
+
+volumes:
+  postgres-data:

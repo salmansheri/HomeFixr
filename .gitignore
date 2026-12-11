@@ -1,0 +1,17 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+
+# Env files (each app documents its variables in .env.example)
+.env
+.env.*
+!.env.example
+
+# Claude Code local settings
+.claude/settings.local.json
+**/.claude/settings.local.json
+
+# Original Spring Initializr download
+backend.zip

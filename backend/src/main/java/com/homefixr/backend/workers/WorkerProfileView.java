@@ -23,4 +23,7 @@ public record WorkerProfileView(
         VerificationStatus verificationStatus,
         @Schema(types = {"string", "null"}) String rejectionReason,
         Instant submittedAt,
-        @Schema(types = {"string", "null"}) Instant reviewedAt) {}
+        @Schema(types = {"string", "null"}) Instant reviewedAt,
+        boolean available,
+        @Schema(types = {"number", "null"}, description = "Average stars (1 to 5), null before the first review") Double ratingAverage,
+        int ratingCount) {}

@@ -38,3 +38,22 @@ export function useRegisterWorker() {
     },
   });
 }
+
+/** Goes online or offline. The switch flips at once and rolls back if the server refuses. */
+export function useSetAvailability() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (available: boolean) =>
+      (await api.PUT('/api/v1/workers/me/availability', { body: { available } })).data!,
+    onMutate: async (available) => {
+      await qc.cancelQueries({ queryKey: KEY });
+      const previous = qc.getQueryData<WorkerProfile | null>(KEY);
+      if (previous) qc.setQueryData(KEY, { ...previous, available });
+      return { previous };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) qc.setQueryData(KEY, ctx.previous);
+    },
+    onSuccess: (profile) => qc.setQueryData(KEY, profile),
+  });
+}

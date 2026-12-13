@@ -66,6 +66,18 @@ public class WorkerProfile {
     @Column(name = "reviewed_by")
     private UUID reviewedBy;
 
+    @Column(nullable = false)
+    private boolean available;
+
+    @Column(name = "availability_changed_at")
+    private Instant availabilityChangedAt;
+
+    @Column(name = "rating_sum", nullable = false)
+    private int ratingSum;
+
+    @Column(name = "rating_count", nullable = false)
+    private int ratingCount;
+
     @ElementCollection
     @CollectionTable(name = "worker_skills", joinColumns = @JoinColumn(name = "worker_id"))
     @Column(name = "category_id")
@@ -111,6 +123,7 @@ public class WorkerProfile {
     /** Back into the review queue (new registration, resubmission after rejection, or a changed ID). */
     public void submitForReview() {
         verificationStatus = VerificationStatus.PENDING;
+        setAvailable(false);
         rejectionReason = null;
         reviewedAt = null;
         reviewedBy = null;
@@ -126,9 +139,29 @@ public class WorkerProfile {
 
     public void reject(UUID adminId, String reason) {
         verificationStatus = VerificationStatus.REJECTED;
+        setAvailable(false);
         rejectionReason = reason;
         reviewedAt = Instant.now();
         reviewedBy = adminId;
+    }
+
+    /** Only approved workers can switch on; callers check that. */
+    public void setAvailable(boolean available) {
+        if (this.available != available) {
+            this.available = available;
+            this.availabilityChangedAt = Instant.now();
+        }
+    }
+
+    /** Adds one review's stars (1 to 5) to the ratings aggregate. */
+    public void addRating(int stars) {
+        ratingSum += stars;
+        ratingCount++;
+    }
+
+    /** Average stars rounded to one decimal, or null before the first review. */
+    public Double getRatingAverage() {
+        return ratingCount == 0 ? null : Math.round(ratingSum * 10.0 / ratingCount) / 10.0;
     }
 
     public UUID getUserId() { return userId; }
@@ -145,4 +178,6 @@ public class WorkerProfile {
     public Instant getReviewedAt() { return reviewedAt; }
     public Set<Long> getSkillIds() { return skillIds; }
     public List<UUID> getPhotoIds() { return photoIds; }
+    public boolean isAvailable() { return available; }
+    public int getRatingCount() { return ratingCount; }
 }

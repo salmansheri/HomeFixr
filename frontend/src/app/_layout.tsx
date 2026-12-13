@@ -60,6 +60,9 @@ function RootNavigator() {
         <Stack.Screen name="profile" options={{ title: 'Your profile' }} />
         <Stack.Screen name="addresses/index" options={{ title: 'Saved addresses' }} />
         <Stack.Screen name="addresses/edit" options={{ title: 'Address' }} />
+        <Stack.Screen name="category/[id]" options={{ title: 'Services' }} />
+        <Stack.Screen name="service/[id]" options={{ title: 'Service' }} />
+        <Stack.Screen name="worker/[id]" options={{ title: 'Worker' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn}>

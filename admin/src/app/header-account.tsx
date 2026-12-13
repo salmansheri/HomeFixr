@@ -21,6 +21,9 @@ export async function HeaderAccount() {
         <Link href="/workers" className="text-ink-muted hover:text-ink">
           Workers
         </Link>
+        <Link href="/catalog" className="text-ink-muted hover:text-ink">
+          Catalog
+        </Link>
       </nav>
       <form action={signOutAction} className="flex items-center gap-3 text-sm">
         <span className="text-ink-subtle tabular-nums">{me.fullName ?? formatPhone(me.phone)}</span>

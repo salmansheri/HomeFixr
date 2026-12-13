@@ -28,6 +28,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workers/me/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Go online or offline
+         * @description Only approved workers can go online (409 otherwise).
+         */
+        put: operations["setAvailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/addresses/{id}": {
         parameters: {
             query?: never;
@@ -44,6 +64,48 @@ export interface paths {
          * @description If it was the default, the oldest remaining one takes over.
          */
         delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/services/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a service */
+        put: operations["updateService"];
+        post?: never;
+        /**
+         * Delete a service
+         * @description 409 once bookings refer to it; hide it instead.
+         */
+        delete: operations["deleteService"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update a category */
+        put: operations["updateCategory"];
+        post?: never;
+        /**
+         * Delete a category
+         * @description 409 if it has services or workers list it as a skill.
+         */
+        delete: operations["deleteCategory"];
         options?: never;
         head?: never;
         patch?: never;
@@ -247,6 +309,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All services, including hidden ones */
+        get: operations["listServices"];
+        put?: never;
+        /**
+         * Add a service
+         * @description The slug is derived from the name and never changes.
+         */
+        post: operations["createService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All categories, including hidden ones */
+        get: operations["listCategories"];
+        put?: never;
+        /**
+         * Add a category
+         * @description The slug is derived from the name and never changes.
+         */
+        post: operations["createCategory"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -265,6 +369,46 @@ export interface paths {
         patch: operations["update_1"];
         trace?: never;
     };
+    "/api/v1/workers/{workerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A worker's public profile
+         * @description 404 unless the worker is approved and active.
+         */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Workers near a location for a service
+         * @description Approved, available workers who do the service's category and whose service area covers the point. Nearest first.
+         */
+        get: operations["nearby"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/health": {
         parameters: {
             query?: never;
@@ -277,6 +421,46 @@ export interface paths {
          * @description Aggregated health (database, Redis, …). Used by the apps on start-up.
          */
         get: operations["health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search services
+         * @description Matches service name, description and category name.
+         */
+        get: operations["search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/services/{serviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A service
+         * @description 404 if the service or its category is hidden.
+         */
+        get: operations["get_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -322,6 +506,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/categories/{categoryId}/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Active services in a category
+         * @description 404 if the category is hidden.
+         */
+        get: operations["services"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/workers": {
         parameters: {
             query?: never;
@@ -350,7 +554,7 @@ export interface paths {
             cookie?: never;
         };
         /** A worker's registration */
-        get: operations["get"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -415,6 +619,17 @@ export interface components {
             submittedAt: string;
             /** Format: date-time */
             reviewedAt: string | null;
+            available: boolean;
+            /**
+             * Format: double
+             * @description Average stars (1 to 5), null before the first review
+             */
+            ratingAverage: number | null;
+            /** Format: int32 */
+            ratingCount: number;
+        };
+        AvailabilityRequest: {
+            available: boolean;
         };
         AddressRequest: {
             /** @enum {string} */
@@ -445,6 +660,57 @@ export interface components {
             /** Format: double */
             longitude: number;
             isDefault: boolean;
+        };
+        ServiceRequest: {
+            /** Format: int64 */
+            categoryId: number;
+            name: string;
+            description?: string;
+            basePrice: number;
+            /** @enum {string} */
+            priceUnit: "VISIT" | "HOUR";
+            /** Format: int32 */
+            sortOrder: number;
+            active: boolean;
+        };
+        AdminServiceView: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            categoryId: number;
+            categoryName: string;
+            slug: string;
+            name: string;
+            description: string | null;
+            basePrice: number;
+            /** @enum {string} */
+            priceUnit: "VISIT" | "HOUR";
+            /** Format: int32 */
+            sortOrder: number;
+            active: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CategoryRequest: {
+            name: string;
+            description?: string;
+            icon?: string;
+            /** Format: int32 */
+            sortOrder: number;
+            active: boolean;
+        };
+        AdminCategoryView: {
+            /** Format: int64 */
+            id: number;
+            slug: string;
+            name: string;
+            description: string | null;
+            icon: string | null;
+            /** Format: int32 */
+            sortOrder: number;
+            active: boolean;
+            /** Format: int64 */
+            serviceCount: number;
         };
         AddRoleRequest: {
             /** @enum {string} */
@@ -501,11 +767,68 @@ export interface components {
             /** Format: email */
             email?: string;
         };
+        PublicWorkerProfileView: {
+            /** Format: uuid */
+            workerId: string;
+            fullName: string | null;
+            bio: string | null;
+            /** Format: int32 */
+            experienceYears: number;
+            skills: components["schemas"]["CategorySummary"][];
+            /** Format: uuid */
+            profilePhotoId: string | null;
+            photoIds: string[];
+            available: boolean;
+            /**
+             * Format: double
+             * @description Average stars (1 to 5), null before the first review
+             */
+            ratingAverage: number | null;
+            /** Format: int32 */
+            ratingCount: number;
+            /**
+             * Format: date-time
+             * @description When HomeFixr approved the worker
+             */
+            verifiedAt: string;
+        };
+        NearbyWorkerSummary: {
+            /** Format: uuid */
+            workerId: string;
+            fullName: string | null;
+            /** Format: uuid */
+            profilePhotoId: string | null;
+            /** Format: int32 */
+            experienceYears: number;
+            /**
+             * Format: double
+             * @description Straight-line distance from the search point, in km, one decimal
+             */
+            distanceKm: number;
+            /**
+             * Format: double
+             * @description Average stars (1 to 5), null before the first review
+             */
+            ratingAverage: number | null;
+            /** Format: int32 */
+            ratingCount: number;
+        };
         HealthResponse: {
             status: string;
             version: string;
             /** Format: date-time */
             serverTime: string;
+        };
+        ServiceSummary: {
+            /** Format: int64 */
+            id: number;
+            slug: string;
+            name: string;
+            description: string | null;
+            basePrice: number;
+            /** @enum {string} */
+            priceUnit: "VISIT" | "HOUR";
+            category: components["schemas"]["CategorySummary"];
         };
         PageResponseWorkerProfileView: {
             items: components["schemas"]["WorkerProfileView"][];
@@ -571,6 +894,30 @@ export interface operations {
             };
         };
     };
+    setAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkerProfileView"];
+                };
+            };
+        };
+    };
     update: {
         parameters: {
             query?: never;
@@ -603,6 +950,98 @@ export interface operations {
             header?: never;
             path: {
                 id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminServiceView"];
+                };
+            };
+        };
+    };
+    deleteService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updateCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCategoryView"];
+                };
+            };
+        };
+    };
+    deleteCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
             };
             cookie?: never;
         };
@@ -878,6 +1317,96 @@ export interface operations {
             };
         };
     };
+    listServices: {
+        parameters: {
+            query?: {
+                categoryId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminServiceView"][];
+                };
+            };
+        };
+    };
+    createService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminServiceView"];
+                };
+            };
+        };
+    };
+    listCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCategoryView"][];
+                };
+            };
+        };
+    };
+    createCategory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCategoryView"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -922,6 +1451,53 @@ export interface operations {
             };
         };
     };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PublicWorkerProfileView"];
+                };
+            };
+        };
+    };
+    nearby: {
+        parameters: {
+            query: {
+                serviceId: number;
+                lat: number;
+                lng: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["NearbyWorkerSummary"][];
+                };
+            };
+        };
+    };
     health: {
         parameters: {
             query?: never;
@@ -938,6 +1514,50 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    search: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServiceSummary"][];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                serviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServiceSummary"];
                 };
             };
         };
@@ -984,6 +1604,28 @@ export interface operations {
             };
         };
     };
+    services: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                categoryId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ServiceSummary"][];
+                };
+            };
+        };
+    };
     list_2: {
         parameters: {
             query?: {
@@ -1008,7 +1650,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;

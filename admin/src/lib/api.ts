@@ -33,6 +33,36 @@ export type WorkerProfile = {
   submittedAt: string;
   reviewedAt: string | null;
 };
+export type PriceUnit = "VISIT" | "HOUR";
+export type AdminCategory = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string | null;
+  icon: string | null;
+  sortOrder: number;
+  active: boolean;
+  serviceCount: number;
+};
+export type CategoryInput = Pick<AdminCategory, "name" | "description" | "icon" | "sortOrder" | "active">;
+export type AdminService = {
+  id: number;
+  categoryId: number;
+  categoryName: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  /** INR */
+  basePrice: number;
+  priceUnit: PriceUnit;
+  sortOrder: number;
+  active: boolean;
+  updatedAt: string;
+};
+export type ServiceInput = Pick<
+  AdminService,
+  "categoryId" | "name" | "description" | "basePrice" | "priceUnit" | "sortOrder" | "active"
+>;
 export type Page<T> = { items: T[]; page: number; size: number; totalItems: number; totalPages: number };
 
 /** A non-2xx backend response, carrying the problem+json `code` the backend sends. */
@@ -110,4 +140,34 @@ export function rejectWorker(id: string, reason: string) {
     method: "POST",
     body: JSON.stringify({ reason }),
   });
+}
+
+export function listCategories() {
+  return adminFetch<AdminCategory[]>("/api/v1/admin/categories");
+}
+
+export function saveCategory(id: number | null, input: CategoryInput) {
+  return adminFetch<AdminCategory>(id == null ? "/api/v1/admin/categories" : `/api/v1/admin/categories/${id}`, {
+    method: id == null ? "POST" : "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteCategory(id: number) {
+  return adminFetch<void>(`/api/v1/admin/categories/${id}`, { method: "DELETE" });
+}
+
+export function listServices() {
+  return adminFetch<AdminService[]>("/api/v1/admin/services");
+}
+
+export function saveService(id: number | null, input: ServiceInput) {
+  return adminFetch<AdminService>(id == null ? "/api/v1/admin/services" : `/api/v1/admin/services/${id}`, {
+    method: id == null ? "POST" : "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteService(id: number) {
+  return adminFetch<void>(`/api/v1/admin/services/${id}`, { method: "DELETE" });
 }

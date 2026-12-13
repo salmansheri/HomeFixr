@@ -40,6 +40,8 @@ public class WorkerController {
             @NotNull(message = "Upload your ID document") UUID idDocumentId,
             @Size(max = 6, message = "Up to 6 work photos") List<UUID> photoIds) {}
 
+    public record AvailabilityRequest(@NotNull Boolean available) {}
+
     private final WorkerService workers;
 
     WorkerController(WorkerService workers) {
@@ -61,5 +63,12 @@ public class WorkerController {
                 req.experienceYears(), req.categoryIds(), req.baseLatitude(), req.baseLongitude(),
                 req.serviceRadiusKm(), req.profilePhotoId(), req.idDocumentId(),
                 req.photoIds() == null ? List.of() : req.photoIds()));
+    }
+
+    @Operation(summary = "Go online or offline", description = "Only approved workers can go online (409 otherwise).")
+    @PutMapping("/availability")
+    public WorkerProfileView setAvailability(@AuthenticationPrincipal UUID userId,
+                                             @Valid @RequestBody AvailabilityRequest req) {
+        return workers.setAvailability(userId, req.available());
     }
 }

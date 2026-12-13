@@ -1,6 +1,8 @@
 package com.homefixr.backend.workers;
 
 import com.homefixr.backend.catalog.CategoryService;
+import com.homefixr.backend.catalog.ServiceCatalog;
+import com.homefixr.backend.catalog.ServiceSummary;
 import com.homefixr.backend.common.error.ApiException;
 import com.homefixr.backend.common.error.ErrorCode;
 import com.homefixr.backend.common.error.NotFoundException;
@@ -9,6 +11,8 @@ import com.homefixr.backend.common.files.FileService;
 import com.homefixr.backend.users.Role;
 import com.homefixr.backend.users.UserAccount;
 import com.homefixr.backend.users.UserService;
+import com.homefixr.backend.users.UserStatus;
+import com.homefixr.backend.workers.internal.NearbyWorkerQuery;
 import com.homefixr.backend.workers.internal.WorkerProfile;
 import com.homefixr.backend.workers.internal.WorkerProfileRepository;
 import java.util.LinkedHashSet;
@@ -22,7 +26,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Worker registration and verification. */
+/** Worker registration, verification, availability and search. */
 @Service
 public class WorkerService {
 
@@ -34,12 +38,17 @@ public class WorkerService {
     private final UserService users;
     private final CategoryService categories;
     private final FileService files;
+    private final ServiceCatalog services;
+    private final NearbyWorkerQuery nearby;
 
-    WorkerService(WorkerProfileRepository profiles, UserService users, CategoryService categories, FileService files) {
+    WorkerService(WorkerProfileRepository profiles, UserService users, CategoryService categories, FileService files,
+                  ServiceCatalog services, NearbyWorkerQuery nearby) {
         this.profiles = profiles;
         this.users = users;
         this.categories = categories;
         this.files = files;
+        this.services = services;
+        this.nearby = nearby;
     }
 
     @Transactional(readOnly = true)
@@ -115,6 +124,50 @@ public class WorkerService {
         return toView(profile);
     }
 
+    /** Switches the caller on or off for new jobs. Only approved workers can switch on. */
+    @Transactional
+    public WorkerProfileView setAvailability(UUID userId, boolean available) {
+        WorkerProfile profile = profiles.findById(userId)
+                .orElseThrow(() -> new NotFoundException("You haven't registered as a worker yet."));
+        if (available && profile.getVerificationStatus() != VerificationStatus.APPROVED) {
+            throw new ApiException(ErrorCode.INVALID_STATE, "You can go online once HomeFixr has verified you.");
+        }
+        profile.setAvailable(available);
+        return toView(profile);
+    }
+
+    /** Approved, available workers whose service area covers the point and who do the service's category. */
+    @Transactional(readOnly = true)
+    public List<NearbyWorkerSummary> nearby(Long serviceId, double latitude, double longitude, UUID viewerId,
+                                            int limit) {
+        ServiceSummary service = services.getActive(serviceId);
+        return nearby.find(service.category().id(), latitude, longitude, viewerId, limit);
+    }
+
+    /** An approved, active worker's public profile; 404 for anyone else. */
+    @Transactional(readOnly = true)
+    public PublicWorkerProfileView publicProfile(UUID workerId) {
+        WorkerProfile p = profiles.findById(workerId)
+                .filter(w -> w.getVerificationStatus() == VerificationStatus.APPROVED)
+                .orElseThrow(() -> new NotFoundException("Worker not found."));
+        UserAccount user = users.get(workerId);
+        if (user.status() != UserStatus.ACTIVE) {
+            throw new NotFoundException("Worker not found.");
+        }
+        return new PublicWorkerProfileView(p.getUserId(), user.fullName(), p.getBio(), p.getExperienceYears(),
+                categories.byIds(p.getSkillIds()), p.getProfilePhotoId(), List.copyOf(p.getPhotoIds()),
+                p.isAvailable(), p.getRatingAverage(), p.getRatingCount(), p.getReviewedAt());
+    }
+
+    /** Adds a review's stars to the worker's ratings aggregate. Called by reviews (Milestone 4). */
+    @Transactional
+    public void recordRating(UUID workerId, int stars) {
+        if (stars < 1 || stars > 5) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "Ratings are 1 to 5 stars.");
+        }
+        load(workerId).addRating(stars);
+    }
+
     private WorkerProfile load(UUID workerId) {
         return profiles.findById(workerId).orElseThrow(() -> new NotFoundException("Worker not found."));
     }
@@ -124,7 +177,8 @@ public class WorkerService {
         return new WorkerProfileView(p.getUserId(), user.fullName(), user.phone(), p.getBio(), p.getExperienceYears(),
                 categories.byIds(p.getSkillIds()), p.getBaseLatitude(), p.getBaseLongitude(), p.getServiceRadiusKm(),
                 p.getProfilePhotoId(), p.getIdDocumentId(), List.copyOf(p.getPhotoIds()), p.getVerificationStatus(),
-                p.getRejectionReason(), p.getSubmittedAt(), p.getReviewedAt());
+                p.getRejectionReason(), p.getSubmittedAt(), p.getReviewedAt(), p.isAvailable(),
+                p.getRatingAverage(), p.getRatingCount());
     }
 
     private static String blankToNull(String s) {

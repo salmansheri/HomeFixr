@@ -8,3 +8,10 @@ const dateTime = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeSty
 export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso));
 }
+
+const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+
+/** 199 → "₹199", 249.5 → "₹249.50" */
+export function formatInr(amount: number): string {
+  return inr.format(amount).replace(/\.00$/, "");
+}

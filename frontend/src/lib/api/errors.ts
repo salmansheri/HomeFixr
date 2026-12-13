@@ -6,6 +6,15 @@ export type ApiErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'INVALID_STATE'
+  | 'OTP_INVALID'
+  | 'OTP_EXPIRED'
+  | 'OTP_TOO_MANY_ATTEMPTS'
+  | 'RATE_LIMITED'
+  | 'REFRESH_TOKEN_INVALID'
+  | 'ACCOUNT_SUSPENDED'
+  | 'FILE_TOO_LARGE'
+  | 'UNSUPPORTED_FILE_TYPE'
   | 'INTERNAL_ERROR'
   | 'NETWORK_ERROR'
   | 'TIMEOUT';
@@ -50,6 +59,11 @@ export class ApiError extends Error {
   }
 }
 
+/** The first server-side validation message for a field, for showing under that input. */
+export function fieldError(error: unknown, field: string): string | undefined {
+  return error instanceof ApiError ? error.fieldErrors.find((f) => f.field === field)?.message : undefined;
+}
+
 /** A message safe to show to the user for any thrown value. */
 export function toUserMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -59,7 +73,10 @@ export function toUserMessage(error: unknown): string {
       case 'TIMEOUT':
         return 'The server is taking too long to respond. Please try again.';
       case 'UNAUTHORIZED':
+      case 'REFRESH_TOKEN_INVALID':
         return 'Your session has expired. Please sign in again.';
+      case 'FILE_TOO_LARGE':
+        return 'That file is too big. Choose one under 5 MB.';
       case 'INTERNAL_ERROR':
         return 'Something went wrong on our side. Please try again.';
       default:

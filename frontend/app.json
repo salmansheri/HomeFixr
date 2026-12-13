@@ -34,6 +34,21 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "HomeFixr uses your photos for your ID document and work photos.",
+          "cameraPermission": "HomeFixr uses the camera to photograph your ID document and your work.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "HomeFixr uses your location to pin your address and find workers near you."
+        }
       ]
     ],
     "experiments": {

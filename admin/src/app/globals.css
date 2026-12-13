@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
+/*
+ * Theme: follows the OS setting unless the admin picked Light or Dark (html[data-theme], set before
+ * first paint by the script in layout.tsx). Every colour is defined once with light-dark(), so the
+ * two themes can't drift apart. Use the semantic utilities (bg-surface, text-ink-muted, …), never
+ * raw zinc/red/green classes.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light dark;
+
+  /* Neutrals */
+  --canvas: light-dark(#f7f7f8, #0d0d0f);
+  --surface: light-dark(#ffffff, #17171a);
+  --surface-muted: light-dark(#f4f4f5, #1f1f23);
+  --line: light-dark(#e4e4e7, #2a2a2f);
+  --line-subtle: light-dark(#f0f0f2, #222226);
+  --line-strong: light-dark(#d4d4d8, #3a3a40);
+  --ink: light-dark(#18181b, #f4f4f5);
+  --ink-muted: light-dark(#52525b, #a8a8b3);
+  --ink-subtle: light-dark(#6b6b75, #8d8d98);
+
+  /* Primary action: near-black on light, near-white on dark */
+  --accent: light-dark(#18181b, #f4f4f5);
+  --accent-hover: light-dark(#3f3f46, #d4d4d8);
+  --accent-ink: light-dark(#ffffff, #18181b);
+
+  /* Status */
+  --success: light-dark(#15803d, #4ade80);
+  --success-solid: #15803d;
+  --success-solid-hover: #166534;
+  --success-soft: light-dark(#f0fdf4, rgb(34 197 94 / 0.12));
+  --success-soft-ink: light-dark(#166534, #86efac);
+  --success-soft-line: light-dark(#bbf7d0, rgb(34 197 94 / 0.3));
+
+  --warning-soft: light-dark(#fffbeb, rgb(245 158 11 / 0.12));
+  --warning-soft-ink: light-dark(#92400e, #fcd34d);
+  --warning-soft-line: light-dark(#fde68a, rgb(245 158 11 / 0.3));
+
+  --danger: light-dark(#b91c1c, #f87171);
+  --danger-hover-bg: light-dark(#fef2f2, rgb(239 68 68 / 0.1));
+  --danger-soft: light-dark(#fef2f2, rgb(239 68 68 / 0.12));
+  --danger-soft-ink: light-dark(#991b1b, #fca5a5);
+  --danger-soft-line: light-dark(#fecaca, rgb(239 68 68 / 0.35));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-subtle: var(--line-subtle);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-success-solid: var(--success-solid);
+  --color-success-solid-hover: var(--success-solid-hover);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-ink: var(--success-soft-ink);
+  --color-success-soft-line: var(--success-soft-line);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-ink: var(--warning-soft-ink);
+  --color-warning-soft-line: var(--warning-soft-line);
+  --color-danger: var(--danger);
+  --color-danger-hover-bg: var(--danger-hover-bg);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-ink: var(--danger-soft-ink);
+  --color-danger-soft-line: var(--danger-soft-line);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 22%, transparent);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--accent);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-subtle);
+  }
 }

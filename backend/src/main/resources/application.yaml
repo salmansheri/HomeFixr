@@ -7,6 +7,10 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   docker:
     compose:
       lifecycle-management: start-only
@@ -52,3 +56,16 @@ homefixr:
   cors:
     # Expo web dev server and the admin panel. Override per environment with HOMEFIXR_CORS_ALLOWED_ORIGINS.
     allowed-origins: http://localhost:8081,http://localhost:3000
+  auth:
+    # Dev defaults. Override all three outside local development (env HOMEFIXR_AUTH_JWT_SECRET,
+    # HOMEFIXR_AUTH_ADMIN_PHONES). The prod profile refuses to start with this secret, and the
+    # fixed OTP only applies while the dev OTP stub (logs codes, sends no SMS) is in use.
+    jwt-secret: ${HOMEFIXR_AUTH_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    admin-phones: ${HOMEFIXR_AUTH_ADMIN_PHONES:+919999999999}
+    otp:
+      fixed-code: ${HOMEFIXR_AUTH_OTP_FIXED_CODE:123456}
+  files:
+    # Local-disk uploads (Milestone 1 decision); replace with object storage before deploying.
+    local-dir: ${HOMEFIXR_FILES_LOCAL_DIR:./data/uploads}

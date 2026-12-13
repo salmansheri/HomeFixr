@@ -1,5 +1,7 @@
 import createClient, { type Middleware } from 'openapi-fetch';
 
+import { getAccessToken, refreshSession } from '@/lib/auth/session-store';
+
 import { API_URL } from './config';
 import { ApiError, type ProblemDetail } from './errors';
 import type { paths } from './schema';
@@ -27,6 +29,29 @@ const throwOnError: Middleware = {
   },
 };
 
+function withTimeout(request: Request): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Adds the bearer token, and on a 401 refreshes the session once and retries. If the session
+ * can't be refreshed, the session store signs out and the 401 reaches the caller.
+ */
+async function authFetch(request: Request): Promise<Response> {
+  const token = await getAccessToken();
+  if (!token) return withTimeout(request);
+  const retry = request.clone();
+  request.headers.set('Authorization', `Bearer ${token}`);
+  const response = await withTimeout(request);
+  if (response.status !== 401) return response;
+  if (!(await refreshSession())) return response;
+  const fresh = await getAccessToken();
+  if (fresh) retry.headers.set('Authorization', `Bearer ${fresh}`);
+  return withTimeout(retry);
+}
+
 /**
  * Typed API client generated from the backend's OpenAPI spec (`npm run api:types`).
  * Usage: `const { data } = await api.GET('/api/v1/system/health')`. Paths, params and
@@ -34,11 +59,7 @@ const throwOnError: Middleware = {
  */
 export const api = createClient<paths>({
   baseUrl: API_URL,
-  fetch: (request) => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-    return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
-  },
+  fetch: authFetch,
 });
 
 api.use(throwOnError);

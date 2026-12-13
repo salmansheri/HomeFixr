@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { themeInitScript } from "@/lib/theme";
+
+import { HeaderAccount } from "./header-account";
+import { ThemeSwitch } from "./theme-switch";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,10 +28,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // data-theme is set by the pre-paint script before React hydrates.
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900">
-        <header className="border-b border-zinc-200 bg-white px-6 py-4">
-          <span className="font-semibold">HomeFixr Admin</span>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-canvas text-ink">
+        <header className="flex items-center gap-6 border-b border-line bg-surface px-6 py-4">
+          <Link href="/" className="mr-4 font-semibold">
+            HomeFixr Admin
+          </Link>
+          <Suspense>
+            <HeaderAccount />
+          </Suspense>
+          <div className="ml-auto">
+            <ThemeSwitch />
+          </div>
         </header>
         <main className="flex-1 p-6">{children}</main>
       </body>

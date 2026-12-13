@@ -82,6 +82,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case 403 -> ErrorCode.FORBIDDEN;
             case 404 -> ErrorCode.NOT_FOUND;
             case 409 -> ErrorCode.CONFLICT;
+            case 413 -> ErrorCode.FILE_TOO_LARGE;
+            case 415 -> ErrorCode.UNSUPPORTED_FILE_TYPE;
+            case 429 -> ErrorCode.RATE_LIMITED;
             default -> status.is4xxClientError() ? ErrorCode.BAD_REQUEST : ErrorCode.INTERNAL_ERROR;
         };
     }

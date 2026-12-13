@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import type { ImagePickerAsset } from 'expo-image-picker';
 import { Platform } from 'react-native';
 
@@ -13,12 +14,9 @@ export async function uploadImage(kind: FileKind, asset: ImagePickerAsset) {
   if (Platform.OS === 'web' && asset.file) {
     form.append('file', asset.file);
   } else {
-    // React Native's FormData accepts { uri, name, type } for local files.
-    form.append('file', {
-      uri: asset.uri,
-      name: asset.fileName ?? 'photo.jpg',
-      type: asset.mimeType ?? 'image/jpeg',
-    } as unknown as Blob);
+    // In this Expo SDK the global fetch is expo/fetch, which can't send React Native's legacy
+    // { uri, name, type } parts; it needs a Blob-like file. expo-file-system's File is one.
+    form.append('file', new File(asset.uri));
   }
   const { data } = await api.POST('/api/v1/files', {
     params: { query: { kind } },

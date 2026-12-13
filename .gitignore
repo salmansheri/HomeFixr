@@ -15,3 +15,6 @@ Thumbs.db
 
 # Original Spring Initializr download
 backend.zip
+
+# Playwright MCP snapshots and test files
+.playwright-mcp/

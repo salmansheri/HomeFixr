@@ -7,6 +7,8 @@ import { ApiError, type ProblemDetail } from './errors';
 import type { paths } from './schema';
 
 const REQUEST_TIMEOUT_MS = 15_000;
+/** Photo uploads on slow mobile data need longer than ordinary JSON calls. */
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 /** Turns every non-2xx response into a thrown ApiError, so callers only handle the happy path. */
 const throwOnError: Middleware = {
@@ -20,8 +22,10 @@ const throwOnError: Middleware = {
     }
     throw ApiError.fromProblem(response.status, body);
   },
-  onError({ error }) {
+  onError({ error, request }) {
     if (error instanceof ApiError) return error;
+    // The user sees a generic network message; keep the real cause visible while developing.
+    if (__DEV__) console.warn(`[api] ${request.method} ${request.url} failed:`, error);
     const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');
     return timedOut
       ? new ApiError(0, 'TIMEOUT', 'Request timed out')
@@ -31,7 +35,8 @@ const throwOnError: Middleware = {
 
 function withTimeout(request: Request): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const isUpload = request.method === 'POST' && new URL(request.url).pathname === '/api/v1/files';
+  const timer = setTimeout(() => controller.abort(), isUpload ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
   return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
 }
 

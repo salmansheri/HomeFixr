@@ -9,8 +9,17 @@ const DEV_API_PORT = 8090;
  * on the LAN, an emulator and the web build all work without config. Override with
  * EXPO_PUBLIC_API_URL in `.env.local`, and always set it for preview/production builds.
  */
+// Expo's tunnel hosts carry Metro only; the backend is never reachable through them.
+const TUNNEL_HOST = /\.(exp\.direct|expo\.app|ngrok(-free)?\.(io|app))$/;
+
 function devApiUrl(): string {
   const metroHost = Constants.expoConfig?.hostUri?.split(':')[0];
+  if (metroHost && TUNNEL_HOST.test(metroHost)) {
+    console.warn(
+      `[api] Metro is running through a tunnel (${metroHost}), which can't reach the backend. ` +
+        'Set EXPO_PUBLIC_API_URL in frontend/.env.local to http://<this PC\'s Wi-Fi IP>:8090 and restart Expo.',
+    );
+  }
   const host = metroHost ?? (Platform.OS === 'android' ? '10.0.2.2' : 'localhost');
   return `http://${host}:${DEV_API_PORT}`;
 }

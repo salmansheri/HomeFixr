@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
+import { OfflineBanner } from '@/components/offline-banner';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -16,6 +17,7 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}>
+        <OfflineBanner />
         {children}
       </ScrollView>
       {footer ? (

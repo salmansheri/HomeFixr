@@ -1,6 +1,7 @@
 package com.homefixr.backend.users;
 
 import com.homefixr.backend.common.error.NotFoundException;
+import com.homefixr.backend.users.internal.AddressRepository;
 import com.homefixr.backend.users.internal.User;
 import com.homefixr.backend.users.internal.UserRepository;
 import java.util.Optional;
@@ -14,9 +15,20 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository users;
+    private final AddressRepository addresses;
 
-    UserService(UserRepository users) {
+    UserService(UserRepository users, AddressRepository addresses) {
         this.users = users;
+        this.addresses = addresses;
+    }
+
+    /** One of the user's own saved addresses, or 404. */
+    @Transactional(readOnly = true)
+    public SavedAddress getAddress(UUID userId, UUID addressId) {
+        return addresses.findByIdAndUserId(addressId, userId)
+                .map(a -> new SavedAddress(a.getId(), a.getLabel().name(), a.getLine1(), a.getLine2(),
+                        a.getLandmark(), a.getCity(), a.getPincode(), a.getLatitude(), a.getLongitude()))
+                .orElseThrow(() -> new NotFoundException("Address not found. Choose a saved address."));
     }
 
     /** Finds the user for a verified phone number, creating a role-less account on first login. */

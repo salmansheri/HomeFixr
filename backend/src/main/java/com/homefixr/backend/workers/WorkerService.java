@@ -159,6 +159,32 @@ public class WorkerService {
                 p.isAvailable(), p.getRatingAverage(), p.getRatingCount(), p.getReviewedAt());
     }
 
+    /**
+     * Workers who could take a job in {@code categoryId} at the point: approved, active, with the skill
+     * and an area covering it. {@code onlyAvailable} keeps only those who are online. Nearest first.
+     */
+    @Transactional(readOnly = true)
+    public List<WorkerCandidate> candidates(long categoryId, double latitude, double longitude,
+                                                       boolean onlyAvailable, int limit) {
+        return nearby.candidates(categoryId, latitude, longitude, onlyAvailable, limit);
+    }
+
+    /** True if the worker is approved, online and their account is active. */
+    @Transactional(readOnly = true)
+    public boolean canTakeJobs(UUID workerId) {
+        return profiles.findById(workerId)
+                .filter(p -> p.getVerificationStatus() == VerificationStatus.APPROVED && p.isAvailable())
+                .isPresent()
+                && users.find(workerId).map(u -> u.status() == UserStatus.ACTIVE).orElse(false);
+    }
+
+    /** Name, photo, rating and experience for showing an assigned worker; empty if no profile. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<WorkerCardView> card(UUID workerId) {
+        return profiles.findById(workerId).map(p -> new WorkerCardView(p.getUserId(), users.get(workerId).fullName(),
+                p.getProfilePhotoId(), p.getExperienceYears(), p.getRatingAverage(), p.getRatingCount()));
+    }
+
     /** Adds a review's stars to the worker's ratings aggregate. Called by reviews (Milestone 4). */
     @Transactional
     public void recordRating(UUID workerId, int stars) {

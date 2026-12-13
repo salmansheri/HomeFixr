@@ -11,6 +11,12 @@ public enum ErrorCode {
     NOT_FOUND(HttpStatus.NOT_FOUND),
     CONFLICT(HttpStatus.CONFLICT),
     INVALID_STATE(HttpStatus.CONFLICT),
+    /** Another worker accepted the booking first. */
+    BOOKING_TAKEN(HttpStatus.CONFLICT),
+    /** The worker's offer ran out of time or was withdrawn. */
+    OFFER_EXPIRED(HttpStatus.CONFLICT),
+    /** No online worker covers the address for this service right now. */
+    NO_WORKERS_NEARBY(HttpStatus.CONFLICT),
     OTP_INVALID(HttpStatus.BAD_REQUEST),
     OTP_EXPIRED(HttpStatus.BAD_REQUEST),
     OTP_TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS),

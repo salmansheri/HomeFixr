@@ -57,7 +57,15 @@ export function updateSessionUser(user: SessionUser) {
   if (state.status === 'signedIn') setState({ status: 'signedIn', user });
 }
 
+let beforeSignOut: (() => Promise<void>) | null = null;
+
+/** Runs while the session is still valid, e.g. to unregister this phone's push token. */
+export function setBeforeSignOut(hook: () => Promise<void>) {
+  beforeSignOut = hook;
+}
+
 export async function signOut(): Promise<void> {
+  await beforeSignOut?.().catch(() => undefined);
   const refreshToken = await loadRefreshToken();
   accessToken = null;
   accessTokenExpiresAt = 0;

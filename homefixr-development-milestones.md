@@ -76,7 +76,12 @@ Stack: React Native (Expo) + TypeScript for mobile, Spring Boot + PostgreSQL/Pos
 **Backend**
 - [ ] Booking model and state machine: REQUESTED → ACCEPTED → ON_THE_WAY → IN_PROGRESS → COMPLETED / CANCELLED
 - [ ] **Dispatch logic** (decide first): broadcast to nearby workers, first accept wins (recommended for the MVP)
-- [ ] Redis-backed job queue with timeouts and re-dispatch if nobody accepts
+- [ ] **RabbitMQ** message broker (added to Docker Compose) for dispatch and booking events:
+  - Dispatch queue: a new booking request is published and fanned out to nearby available workers
+  - Accept timeouts with a TTL + dead-letter queue: an unaccepted request is offered again in further rounds (reaching workers who have come online since) and is cancelled when the rounds run out
+  - Booking state-change events (topic exchange) consumed by notifications (push) and real-time updates
+  - Retries with a dead-letter queue for failed consumers; idempotent consumers so a redelivered message is harmless
+- [ ] Redis keeps the short-lived state: the first-accept-wins lock (worker availability stays in the database, set by the worker's toggle)
 - [ ] Concurrency safety so two workers can't accept the same job
 - [ ] Time slots and scheduled bookings
 - [ ] Cancellation rules

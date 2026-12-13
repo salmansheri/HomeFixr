@@ -35,6 +35,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v1/system/**",
                                 "/api/v1/auth/**",
+                                "/ws/v1/events", // authenticates with its first message (RealtimeHub)
                                 "/actuator/health/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html",

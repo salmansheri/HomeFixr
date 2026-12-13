@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { WorkerAvatar } from '@/components/worker-avatar';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-views';
@@ -28,7 +29,10 @@ export default function ServiceScreen() {
     );
   }
   return (
-    <Screen>
+    <Screen
+      footer={
+        <Button title="Book this service" size="lg" onPress={() => router.push(`/book/${service.data.id}`)} />
+      }>
       <Stack.Screen options={{ title: service.data.category.name }} />
       <ServiceHeader service={service.data} />
       <NearbyWorkers service={service.data} />
@@ -86,7 +90,7 @@ function NearbyWorkers({ service }: { service: ServiceItem }) {
           ) : workers.data.length === 0 ? (
             <EmptyState
               title="No one is available right now"
-              message="No verified worker for this service is online near this address. Try again later, or check another address."
+              message="No verified worker for this service is online near this address right now. You can still book a time slot."
             />
           ) : (
             <View style={styles.list}>
@@ -97,13 +101,6 @@ function NearbyWorkers({ service }: { service: ServiceItem }) {
           )}
         </>
       )}
-
-      <Card>
-        <ThemedText type="smallBold">Booking opens soon</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          You’ll be able to book this service here. Your request will go to verified workers nearby.
-        </ThemedText>
-      </Card>
     </View>
   );
 }

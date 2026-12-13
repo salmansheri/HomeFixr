@@ -3,7 +3,9 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 
+import { BookingRow } from '@/components/booking-parts';
 import { CategoryIcon } from '@/components/category-icon';
+import { OfferCard } from '@/components/offer-card';
 import { ServiceRow } from '@/components/service-row';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
@@ -13,6 +15,8 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state-view
 import { Radius, Spacing } from '@/constants/theme';
 import { useAddresses } from '@/features/addresses/hooks';
 import { labelName } from '@/features/addresses/labels';
+import { jobStatusLabel } from '@/features/bookings/display';
+import { useMyBookings, useMyJobs, useOffers } from '@/features/bookings/hooks';
 import { useCategories, useServiceSearch } from '@/features/catalog/use-categories';
 import { useMyWorkerProfile, useSetAvailability, type WorkerProfile } from '@/features/workers/hooks';
 import { useTheme } from '@/hooks/use-theme';
@@ -56,6 +60,10 @@ export default function HomeScreen() {
       ) : null}
 
       <View style={styles.links}>
+        {isCustomer ? (
+          <Button title="Your bookings" variant="secondary" onPress={() => router.push('/bookings')} />
+        ) : null}
+        {isWorker ? <Button title="Your jobs" variant="secondary" onPress={() => router.push('/jobs')} /> : null}
         <Button title="Your profile" variant="secondary" onPress={() => router.push('/profile')} />
         {isCustomer && !isWorker ? (
           <Button title="Do repairs? Register as a worker" variant="ghost" onPress={() => router.push('/worker/register')} />
@@ -70,9 +78,28 @@ function CustomerHome() {
   const searching = query.trim().length >= 2;
   return (
     <View style={styles.section}>
+      {!searching ? <OpenBookings /> : null}
       <SearchField value={query} onChange={setQuery} />
       {searching ? <SearchResults query={query} /> : <CategoryGrid />}
       {!searching ? <AddressSummary /> : null}
+    </View>
+  );
+}
+
+/** The customer's open bookings, newest first; hidden when there are none. */
+function OpenBookings() {
+  const bookings = useMyBookings('active');
+  if (!bookings.data || bookings.data.length === 0) return null;
+  return (
+    <View style={styles.section}>
+      <ThemedText type="smallBold" style={styles.sectionTitle}>
+        {bookings.data.length === 1 ? 'Your booking' : 'Your bookings'}
+      </ThemedText>
+      <View style={styles.list}>
+        {bookings.data.slice(0, 3).map((b) => (
+          <BookingRow key={b.id} item={b} href={`/bookings/${b.id}`} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -228,6 +255,7 @@ function WorkerStatus() {
         WORKER
       </ThemedText>
       {status === 'APPROVED' ? <AvailabilityToggle available={profile.data.available} /> : null}
+      {status === 'APPROVED' ? <WorkerJobs online={profile.data.available} /> : null}
       <Card style={[styles.statusCard, { borderColor: accent }]}>
         <ThemedText type="smallBold" style={{ color: accent }}>
           {copy.title}
@@ -248,6 +276,46 @@ function WorkerStatus() {
         />
       </Card>
     </View>
+  );
+}
+
+/** Current jobs first (they need action), then open job requests with their countdowns. */
+function WorkerJobs({ online }: { online: boolean }) {
+  const jobs = useMyJobs('active');
+  const offers = useOffers();
+  const current = jobs.data ?? [];
+  const open = offers.data ?? [];
+  return (
+    <>
+      {current.length > 0 ? (
+        <View style={styles.section}>
+          <ThemedText type="smallBold" style={styles.sectionTitle}>
+            {current.length === 1 ? 'Current job' : 'Current jobs'}
+          </ThemedText>
+          <View style={styles.list}>
+            {current.map((j) => (
+              <BookingRow key={j.id} item={j} href={`/jobs/${j.id}`} statusText={jobStatusLabel(j.status)} />
+            ))}
+          </View>
+        </View>
+      ) : null}
+      {open.length > 0 ? (
+        <View style={styles.section}>
+          <ThemedText type="smallBold" style={styles.sectionTitle}>
+            {open.length === 1 ? 'New job request' : `${open.length} new job requests`}
+          </ThemedText>
+          <View style={styles.list}>
+            {open.map((o) => (
+              <OfferCard key={o.bookingId} offer={o} />
+            ))}
+          </View>
+        </View>
+      ) : online && current.length === 0 && offers.isSuccess ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          No job requests right now. New requests from customers near you show up here.
+        </ThemedText>
+      ) : null}
+    </>
   );
 }
 
@@ -297,6 +365,7 @@ function AvailabilityToggle({ available }: { available: boolean }) {
 const styles = StyleSheet.create({
   intro: { gap: Spacing.one },
   section: { gap: Spacing.two },
+  sectionTitle: { fontSize: 18, lineHeight: 24 },
   links: { gap: Spacing.two },
   statusCard: { borderWidth: 1 },
   flex: { flex: 1 },

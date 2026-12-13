@@ -171,3 +171,90 @@ export function saveService(id: number | null, input: ServiceInput) {
 export function deleteService(id: number) {
   return adminFetch<void>(`/api/v1/admin/services/${id}`, { method: "DELETE" });
 }
+
+// --- Bookings (Milestone 3) ---
+
+export type BookingStatus = "REQUESTED" | "ACCEPTED" | "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+export type Actor = "CUSTOMER" | "WORKER" | "ADMIN" | "SYSTEM";
+export type OfferStatus = "OFFERED" | "DECLINED" | "EXPIRED" | "ACCEPTED" | "WITHDRAWN";
+export type AdminBookingSummary = {
+  id: string;
+  status: BookingStatus;
+  serviceName: string;
+  addressArea: string;
+  customerName: string | null;
+  customerPhone: string;
+  workerName: string | null;
+  scheduledFor: string | null;
+  createdAt: string;
+};
+export type AdminBooking = {
+  id: string;
+  status: BookingStatus;
+  serviceName: string;
+  basePrice: number;
+  priceUnit: PriceUnit;
+  addressLabel: string;
+  addressLine: string;
+  latitude: number;
+  longitude: number;
+  scheduledFor: string | null;
+  note: string | null;
+  customerId: string;
+  customerName: string | null;
+  customerPhone: string;
+  workerId: string | null;
+  workerName: string | null;
+  workerPhone: string | null;
+  dispatchRound: number;
+  cancelledBy: Actor | null;
+  cancelReason: string | null;
+  createdAt: string;
+  offers: {
+    workerId: string;
+    workerName: string | null;
+    status: OfferStatus;
+    round: number;
+    distanceKm: number;
+    offeredAt: string;
+    expiresAt: string;
+    respondedAt: string | null;
+  }[];
+  timeline: { status: BookingStatus; actor: Actor; note: string | null; at: string }[];
+};
+export type BookingCandidate = {
+  workerId: string;
+  fullName: string | null;
+  phone: string;
+  distanceKm: number;
+  available: boolean;
+  busy: boolean;
+};
+
+export function listBookings(statuses: BookingStatus[], page = 0) {
+  const q = new URLSearchParams({ page: String(page), size: "20" });
+  statuses.forEach((s) => q.append("status", s));
+  return adminFetch<Page<AdminBookingSummary>>(`/api/v1/admin/bookings?${q}`);
+}
+
+export function getBooking(id: string) {
+  return adminFetch<AdminBooking>(`/api/v1/admin/bookings/${encodeURIComponent(id)}`);
+}
+
+export function getBookingCandidates(id: string) {
+  return adminFetch<BookingCandidate[]>(`/api/v1/admin/bookings/${encodeURIComponent(id)}/candidates`);
+}
+
+export function cancelBooking(id: string, reason: string) {
+  return adminFetch<AdminBooking>(`/api/v1/admin/bookings/${encodeURIComponent(id)}/cancel`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export function reassignBooking(id: string, workerId: string) {
+  return adminFetch<AdminBooking>(`/api/v1/admin/bookings/${encodeURIComponent(id)}/reassign`, {
+    method: "POST",
+    body: JSON.stringify({ workerId }),
+  });
+}

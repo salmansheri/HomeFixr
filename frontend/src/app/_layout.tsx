@@ -6,9 +6,15 @@ import { useColorScheme } from 'react-native';
 import { queryClient } from '@/lib/query-client';
 import { bootstrapSession } from '@/lib/auth/session-store';
 import { useSession } from '@/lib/auth/use-session';
+import { startNetworkWatch } from '@/lib/network';
+import { startPush } from '@/lib/push';
+import { startRealtime } from '@/lib/realtime';
 
 SplashScreen.preventAutoHideAsync();
+startNetworkWatch();
 bootstrapSession();
+startRealtime();
+void startPush();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -63,6 +69,12 @@ function RootNavigator() {
         <Stack.Screen name="category/[id]" options={{ title: 'Services' }} />
         <Stack.Screen name="service/[id]" options={{ title: 'Service' }} />
         <Stack.Screen name="worker/[id]" options={{ title: 'Worker' }} />
+        <Stack.Screen name="book/[serviceId]" options={{ title: 'Book' }} />
+        <Stack.Screen name="bookings/index" options={{ title: 'Your bookings' }} />
+        <Stack.Screen name="bookings/[id]" options={{ title: 'Booking' }} />
+        <Stack.Screen name="offers/[id]" options={{ title: 'Job request' }} />
+        <Stack.Screen name="jobs/index" options={{ title: 'Your jobs' }} />
+        <Stack.Screen name="jobs/[id]" options={{ title: 'Job' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn}>

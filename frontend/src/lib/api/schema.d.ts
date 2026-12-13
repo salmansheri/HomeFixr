@@ -48,6 +48,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/push-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Register this device for push notifications
+         * @description An Expo push token.
+         */
+        put: operations["register_1"];
+        post?: never;
+        /**
+         * Stop push notifications to this device
+         * @description Call before signing out.
+         */
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/addresses/{id}": {
         parameters: {
             query?: never;
@@ -106,6 +130,63 @@ export interface paths {
          * @description 409 if it has services or workers list it as a skill.
          */
         delete: operations["deleteCategory"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker/offers/{bookingId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline a job offer */
+        post: operations["decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker/offers/{bookingId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept a job offer
+         * @description First accept wins. 409 BOOKING_TAKEN if someone was faster, OFFER_EXPIRED if the offer ran out or the customer cancelled.
+         */
+        post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker/jobs/{bookingId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move a job on
+         * @description ON_THE_WAY, then IN_PROGRESS, then COMPLETED. Repeating the current status is a no-op.
+         */
+        post: operations["advance"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -186,6 +267,50 @@ export interface paths {
          * @description Images up to 5 MB; ID documents may also be PDF.
          */
         post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My bookings as a customer
+         * @description active=true: open bookings; false: the last 50 finished ones.
+         */
+        get: operations["mine_1"];
+        put?: never;
+        /**
+         * Book a service
+         * @description Leave scheduledFor empty for as soon as possible. 409 NO_WORKERS_NEARBY if no one is online near the address for an ASAP booking.
+         */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a booking
+         * @description Customers until the job starts; the assigned worker until the job starts, with a reason.
+         */
+        post: operations["cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -351,6 +476,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/bookings/{id}/reassign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assign or reassign a worker
+         * @description For bookings that haven't started. The previous worker is told.
+         */
+        post: operations["reassign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a booking
+         * @description Anything not yet completed or cancelled. The reason is shown to the customer and worker.
+         */
+        post: operations["cancel_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -401,6 +566,46 @@ export interface paths {
          * @description Approved, available workers who do the service's category and whose service area covers the point. Nearest first.
          */
         get: operations["nearby"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My open job offers
+         * @description Soonest to expire first.
+         */
+        get: operations["offers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My jobs
+         * @description active=true: accepted and in progress; false: the last 50 finished ones.
+         */
+        get: operations["jobs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -526,6 +731,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A booking
+         * @description For its customer or assigned worker; 404 for anyone else.
+         */
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/booking-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bookable time slots
+         * @description Slot starts in the launch town's time zone, soonest first.
+         */
+        get: operations["slots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/workers": {
         parameters: {
             query?: never;
@@ -554,7 +799,64 @@ export interface paths {
             cookie?: never;
         };
         /** A worker's registration */
-        get: operations["get_2"];
+        get: operations["get_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bookings, newest first
+         * @description Filter with one or more status values; none means all.
+         */
+        get: operations["list_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A booking with its offers and timeline */
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/bookings/{id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Workers who could take the booking
+         * @description Approved, with the skill and an area covering the address; nearest first.
+         */
+        get: operations["candidates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -630,6 +932,10 @@ export interface components {
         };
         AvailabilityRequest: {
             available: boolean;
+        };
+        PushTokenRequest: {
+            token: string;
+            platform: string;
         };
         AddressRequest: {
             /** @enum {string} */
@@ -712,6 +1018,74 @@ export interface components {
             /** Format: int64 */
             serviceCount: number;
         };
+        BookingEventView: {
+            /** @enum {string} */
+            status: "REQUESTED" | "ACCEPTED" | "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            /** @enum {string} */
+            actor: "CUSTOMER" | "WORKER" | "ADMIN" | "SYSTEM";
+            note: string | null;
+            /** Format: date-time */
+            at: string;
+        };
+        BookingView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "REQUESTED" | "ACCEPTED" | "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            /**
+             * @description Whether the caller is this booking's customer or its worker
+             * @enum {string}
+             */
+            viewerRole: "CUSTOMER" | "WORKER" | "ADMIN" | "SYSTEM";
+            /** Format: int64 */
+            serviceId: number;
+            serviceName: string;
+            basePrice: number;
+            /** @enum {string} */
+            priceUnit: "VISIT" | "HOUR";
+            addressLabel: string;
+            addressLine: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /**
+             * Format: date-time
+             * @description Start of the chosen slot; null means as soon as possible
+             */
+            scheduledFor: string | null;
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            acceptedAt: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** @enum {string|null} */
+            cancelledBy: "CUSTOMER" | "WORKER" | "ADMIN" | "SYSTEM" | null;
+            cancelReason: string | null;
+            customerName: string | null;
+            worker: components["schemas"]["WorkerCardView"] | null;
+            canCancel: boolean;
+            timeline: components["schemas"]["BookingEventView"][];
+        };
+        WorkerCardView: {
+            /** Format: uuid */
+            workerId: string;
+            fullName: string | null;
+            /** Format: uuid */
+            profilePhotoId: string | null;
+            /** Format: int32 */
+            experienceYears: number;
+            /** Format: double */
+            ratingAverage: number | null;
+            /** Format: int32 */
+            ratingCount: number;
+        };
+        JobStatusRequest: {
+            /** @enum {string} */
+            status: "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED";
+        };
         AddRoleRequest: {
             /** @enum {string} */
             role: "CUSTOMER" | "WORKER" | "ADMIN";
@@ -732,6 +1106,18 @@ export interface components {
             contentType: string;
             /** Format: int64 */
             sizeBytes: number;
+        };
+        CreateBookingRequest: {
+            /** Format: int64 */
+            serviceId: number;
+            /** Format: uuid */
+            addressId: string;
+            /** Format: date-time */
+            scheduledFor?: string;
+            note?: string;
+        };
+        CancelRequest: {
+            reason?: string;
         };
         RefreshRequest: {
             refreshToken: string;
@@ -760,6 +1146,66 @@ export interface components {
             resendInSeconds: number;
         };
         RejectRequest: {
+            reason: string;
+        };
+        ReassignRequest: {
+            /** Format: uuid */
+            workerId: string;
+        };
+        AdminBookingView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "REQUESTED" | "ACCEPTED" | "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            serviceName: string;
+            basePrice: number;
+            /** @enum {string} */
+            priceUnit: "VISIT" | "HOUR";
+            addressLabel: string;
+            addressLine: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+            /** Format: date-time */
+            scheduledFor: string | null;
+            note: string | null;
+            /** Format: uuid */
+            customerId: string;
+            customerName: string | null;
+            customerPhone: string;
+            /** Format: uuid */
+            workerId: string | null;
+            workerName: string | null;
+            workerPhone: string | null;
+            /** Format: int32 */
+            dispatchRound: number;
+            /** @enum {string|null} */
+            cancelledBy: "CUSTOMER" | "WORKER" | "ADMIN" | "SYSTEM" | null;
+            cancelReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            offers: components["schemas"]["AdminOfferView"][];
+            timeline: components["schemas"]["BookingEventView"][];
+        };
+        AdminOfferView: {
+            /** Format: uuid */
+            workerId: string;
+            workerName: string | null;
+            /** @enum {string} */
+            status: "OFFERED" | "DECLINED" | "EXPIRED" | "ACCEPTED" | "WITHDRAWN";
+            /** Format: int32 */
+            round: number;
+            /** Format: double */
+            distanceKm: number;
+            /** Format: date-time */
+            offeredAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            respondedAt: string | null;
+        };
+        AdminCancelRequest: {
             reason: string;
         };
         UpdateMeRequest: {
@@ -813,6 +1259,40 @@ export interface components {
             /** Format: int32 */
             ratingCount: number;
         };
+        OfferView: {
+            /** Format: uuid */
+            bookingId: string;
+            serviceName: string;
+            basePrice: number;
+            /** @enum {string} */
+            priceUnit: "VISIT" | "HOUR";
+            /** @description City and pincode */
+            area: string;
+            /** Format: double */
+            distanceKm: number;
+            /** Format: date-time */
+            scheduledFor: string | null;
+            note: string | null;
+            /** Format: date-time */
+            offeredAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        BookingSummary: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "REQUESTED" | "ACCEPTED" | "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            serviceName: string;
+            addressLabel: string;
+            addressArea: string;
+            /** Format: date-time */
+            scheduledFor: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description The worker's name for customers, the customer's for workers */
+            counterpartName: string | null;
+        };
         HealthResponse: {
             status: string;
             version: string;
@@ -830,6 +1310,12 @@ export interface components {
             priceUnit: "VISIT" | "HOUR";
             category: components["schemas"]["CategorySummary"];
         };
+        SlotView: {
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+        };
         PageResponseWorkerProfileView: {
             items: components["schemas"]["WorkerProfileView"][];
             /** Format: int32 */
@@ -840,6 +1326,46 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        AdminBookingSummary: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "REQUESTED" | "ACCEPTED" | "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
+            serviceName: string;
+            addressArea: string;
+            customerName: string | null;
+            customerPhone: string;
+            workerName: string | null;
+            /** Format: date-time */
+            scheduledFor: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PageResponseAdminBookingSummary: {
+            items: components["schemas"]["AdminBookingSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        AdminCandidateView: {
+            /** Format: uuid */
+            workerId: string;
+            fullName: string | null;
+            phone: string;
+            /** Format: double */
+            distanceKm: number;
+            available: boolean;
+            /** @description Already on a job at this time */
+            busy: boolean;
+        };
+        RemovePushTokenRequest: {
+            token: string;
         };
     };
     responses: never;
@@ -915,6 +1441,50 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["WorkerProfileView"];
                 };
+            };
+        };
+    };
+    register_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemovePushTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1056,6 +1626,74 @@ export interface operations {
             };
         };
     };
+    decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    advance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JobStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
     addRole: {
         parameters: {
             query?: never;
@@ -1171,6 +1809,78 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["FileResponse"];
+                };
+            };
+        };
+    };
+    mine_1: {
+        parameters: {
+            query?: {
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingSummary"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBookingRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
                 };
             };
         };
@@ -1407,6 +2117,58 @@ export interface operations {
             };
         };
     };
+    reassign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReassignRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminBookingView"];
+                };
+            };
+        };
+    };
+    cancel_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminBookingView"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -1494,6 +2256,48 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["NearbyWorkerSummary"][];
+                };
+            };
+        };
+    };
+    offers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OfferView"][];
+                };
+            };
+        };
+    };
+    jobs: {
+        parameters: {
+            query?: {
+                active?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingSummary"][];
                 };
             };
         };
@@ -1626,6 +2430,48 @@ export interface operations {
             };
         };
     };
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    slots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SlotView"][];
+                };
+            };
+        };
+    };
     list_2: {
         parameters: {
             query?: {
@@ -1650,7 +2496,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1668,6 +2514,74 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["WorkerProfileView"];
+                };
+            };
+        };
+    };
+    list_3: {
+        parameters: {
+            query?: {
+                status?: ("REQUESTED" | "ACCEPTED" | "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED")[];
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseAdminBookingSummary"];
+                };
+            };
+        };
+    };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminBookingView"];
+                };
+            };
+        };
+    };
+    candidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminCandidateView"][];
                 };
             };
         };

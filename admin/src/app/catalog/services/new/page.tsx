@@ -23,5 +23,8 @@ export default function NewServicePage({ searchParams }: PageProps<"/catalog/ser
 async function Form({ searchParams }: { searchParams: PageProps<"/catalog/services/new">["searchParams"] }) {
   const [{ categoryId }, categories] = await Promise.all([searchParams, listCategories()]);
   const preset = Number(categoryId);
-  return <ServiceForm categories={categories} categoryId={categories.some((c) => c.id === preset) ? preset : undefined} />;
+  const presetId = categories.some((c) => c.id === preset) ? preset : undefined;
+  // Only ?categoryId= changes between "Add service" links, so Next keeps this form mounted;
+  // the key remounts it, or the select would keep the first category's defaultValue.
+  return <ServiceForm key={presetId ?? "none"} categories={categories} categoryId={presetId} />;
 }

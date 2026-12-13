@@ -3,9 +3,13 @@ package com.homefixr.backend.common.config;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,6 +35,34 @@ public class OpenApiConfig {
                 schema.setRequired(new ArrayList<>(schema.getProperties().keySet()));
             }
         });
+    }
+
+    /**
+     * A nested object marked {@code @Schema(nullable = true)} comes out as a {@code $ref} with a
+     * stray {@code type: null}, which generators read as non-null. Rewrite it as
+     * {@code oneOf: [ref, null]}.
+     */
+    @Bean
+    OpenApiCustomizer nullableReferences() {
+        return openApi -> {
+            for (Schema<?> schema : openApi.getComponents().getSchemas().values()) {
+                @SuppressWarnings("rawtypes")
+                Map<String, Schema> properties = schema.getProperties();
+                if (properties == null) {
+                    continue;
+                }
+                for (Map.Entry<String, Schema> entry : properties.entrySet()) {
+                    Schema<?> property = entry.getValue();
+                    boolean nullable = Boolean.TRUE.equals(property.getNullable())
+                            || (property.getTypes() != null && property.getTypes().contains("null"))
+                            || "null".equals(property.getType());
+                    if (property.get$ref() != null && nullable) {
+                        entry.setValue(new Schema<>().oneOf(List.of(new Schema<>().$ref(property.get$ref()),
+                                new Schema<>().types(Set.of("null")))));
+                    }
+                }
+            }
+        };
     }
 
     @Bean

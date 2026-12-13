@@ -1,6 +1,7 @@
 package com.homefixr.backend.workers.internal;
 
 import com.homefixr.backend.workers.NearbyWorkerSummary;
+import com.homefixr.backend.workers.WorkerCandidate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -18,7 +19,7 @@ public class NearbyWorkerQuery {
 
     private static final String SQL = """
             WITH point AS (SELECT ST_SetSRID(ST_MakePoint(:lng, :lat), 4326)::geography AS pt)
-            SELECT wp.user_id, u.full_name, wp.profile_photo_id, wp.experience_years,
+            SELECT wp.user_id, u.full_name, u.phone, wp.available, wp.profile_photo_id, wp.experience_years,
                    wp.rating_sum, wp.rating_count,
                    ST_Distance(wp.base_location, point.pt) AS distance_m
             FROM worker_profiles wp
@@ -26,7 +27,7 @@ public class NearbyWorkerQuery {
             JOIN users u ON u.id = wp.user_id AND u.status = 'ACTIVE'
             JOIN worker_skills ws ON ws.worker_id = wp.user_id AND ws.category_id = :categoryId
             WHERE wp.verification_status = 'APPROVED'
-              AND wp.available
+              AND (:onlyAvailable = FALSE OR wp.available)
               AND wp.user_id <> :viewerId
               AND ST_DWithin(wp.base_location, point.pt, :maxRadius)
               AND ST_DWithin(wp.base_location, point.pt, wp.service_radius_km * 1000)
@@ -50,6 +51,7 @@ public class NearbyWorkerQuery {
                 .param("viewerId", viewerId)
                 .param("maxRadius", MAX_RADIUS_METRES)
                 .param("limit", limit)
+                .param("onlyAvailable", true)
                 .query((rs, n) -> {
                     int count = rs.getInt("rating_count");
                     Double average = count == 0 ? null : Math.round(rs.getInt("rating_sum") * 10.0 / count) / 10.0;
@@ -62,6 +64,25 @@ public class NearbyWorkerQuery {
                             average,
                             count);
                 })
+                .list();
+    }
+
+    /** Approved, active workers with the skill whose area covers the point; {@code onlyAvailable} drops offline ones. */
+    public List<WorkerCandidate> candidates(long categoryId, double lat, double lng, boolean onlyAvailable, int limit) {
+        return jdbc.sql(SQL)
+                .param("lat", lat)
+                .param("lng", lng)
+                .param("categoryId", categoryId)
+                .param("viewerId", new UUID(0, 0))
+                .param("maxRadius", MAX_RADIUS_METRES)
+                .param("limit", limit)
+                .param("onlyAvailable", onlyAvailable)
+                .query((rs, n) -> new WorkerCandidate(
+                        rs.getObject("user_id", UUID.class),
+                        rs.getString("full_name"),
+                        rs.getString("phone"),
+                        rs.getBoolean("available"),
+                        (int) Math.round(rs.getDouble("distance_m"))))
                 .list();
     }
 }

@@ -17,6 +17,12 @@ services:
     image: 'redis:7-alpine'
     ports:
       - '6380:6379' # 6379 is used by a local Redis
+  # Booking dispatch and events (Milestone 3). Management UI on http://localhost:15673 (guest/guest).
+  rabbitmq:
+    image: 'rabbitmq:4-management'
+    ports:
+      - '5673:5672' # 5672 is used by another project's RabbitMQ on this machine
+      - '15673:15672'
   # Traces, metrics and logs (Grafana on http://localhost:3001, admin/admin).
   grafana-lgtm:
     image: 'grafana/otel-lgtm:latest'

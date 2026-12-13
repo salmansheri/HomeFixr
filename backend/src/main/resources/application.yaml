@@ -11,6 +11,19 @@ spring:
     multipart:
       max-file-size: 5MB
       max-request-size: 6MB
+  rabbitmq:
+    # Docker Compose support normally supplies the connection, but it skips startup when some of
+    # the compose services are already running. Without this, Spring would fall back to 5672, where
+    # another project's RabbitMQ runs on this machine.
+    port: 5673
+    listener:
+      simple:
+        # A consumer that keeps failing gets 3 tries, then its message goes to homefixr.dead.letters.
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
   docker:
     compose:
       lifecycle-management: start-only
@@ -66,6 +79,27 @@ homefixr:
     admin-phones: ${HOMEFIXR_AUTH_ADMIN_PHONES:+919999999999}
     otp:
       fixed-code: ${HOMEFIXR_AUTH_OTP_FIXED_CODE:123456}
+  bookings:
+    max-active-per-customer: 3
+    dispatch:
+      # Workers get this long to accept (the countdown in the app); then the next round re-offers.
+      asap-offer-window: 60s
+      asap-rounds: 3
+      scheduled-offer-window: 10m
+      scheduled-rounds: 6
+      max-candidates: 20
+    slots:
+      time-zone: Asia/Kolkata
+      first-start-hour: 8
+      last-start-hour: 18
+      length-hours: 2
+      days-ahead: 3
+      min-lead: 2h
+  push:
+    # Off in dev: notifications are logged. Set HOMEFIXR_PUSH_EXPO_ENABLED=true to send through
+    # Expo's push service (FCM on Android); an access token is needed if the Expo project enforces one.
+    expo-enabled: ${HOMEFIXR_PUSH_EXPO_ENABLED:false}
+    expo-access-token: ${HOMEFIXR_PUSH_EXPO_ACCESS_TOKEN:}
   files:
     # Local-disk uploads (Milestone 1 decision); replace with object storage before deploying.
     local-dir: ${HOMEFIXR_FILES_LOCAL_DIR:./data/uploads}

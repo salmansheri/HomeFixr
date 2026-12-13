@@ -30,7 +30,7 @@ Stack: React Native (Expo) + TypeScript for mobile, Spring Boot + PostgreSQL/Pos
 ## Milestone 1: Auth and Profiles (Weeks 2 to 3)
 
 **Backend**
-- [ ] Phone OTP login (Firebase Auth or MSG91), JWT access + refresh tokens
+- [ ] Phone OTP login, JWT access + refresh tokens
 - [ ] Roles: CUSTOMER, WORKER, ADMIN
 - [ ] Customer profile and saved addresses
 - [ ] Worker profile: skills, experience, service area, photos

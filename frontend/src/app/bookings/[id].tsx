@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { BookingSteps, DetailLine } from '@/components/booking-parts';
+import { CustomerPayment, ReviewBlock } from '@/components/payment-parts';
+import { SupportLinks } from '@/components/support-links';
+import { usePayment } from '@/features/payments/hooks';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,7 +32,10 @@ export default function BookingScreen() {
 }
 
 function CustomerBooking({ booking }: { booking: Booking }) {
-  const finished = booking.status === 'COMPLETED' || booking.status === 'CANCELLED';
+  const payment = usePayment(booking.id, booking.status === 'COMPLETED');
+  // While the job is unpaid, paying is the one primary action on the screen.
+  const finished =
+    booking.status === 'CANCELLED' || (booking.status === 'COMPLETED' && payment.data != null && payment.data.status !== 'DUE');
   return (
     <Screen
       footer={
@@ -40,6 +46,9 @@ function CustomerBooking({ booking }: { booking: Booking }) {
         ) : null
       }>
       <StatusHeader booking={booking} />
+      <CustomerPayment booking={booking} />
+      <ReviewBlock booking={booking} />
+      <SupportLinks bookingId={booking.id} status={booking.status} />
       {booking.worker ? <WorkerBlock booking={booking} /> : null}
       {booking.status !== 'CANCELLED' ? <BookingSteps booking={booking} /> : null}
       <View style={styles.details}>

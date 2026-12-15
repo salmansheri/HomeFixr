@@ -100,6 +100,24 @@ homefixr:
     # Expo's push service (FCM on Android); an access token is needed if the Expo project enforces one.
     expo-enabled: ${HOMEFIXR_PUSH_EXPO_ENABLED:false}
     expo-access-token: ${HOMEFIXR_PUSH_EXPO_ACCESS_TOKEN:}
+  payments:
+    # Razorpay test-mode keys (rzp_test_...) from the Razorpay dashboard. Leave the key id empty to use
+    # the local stand-in (no money moves). Live keys are refused outside the prod profile, and prod
+    # refuses anything else. The webhook secret is the one set on the dashboard's webhook (event
+    # payment_link.paid, URL <public backend>/api/v1/payments/razorpay/webhook).
+    razorpay:
+      key-id: ${HOMEFIXR_RAZORPAY_KEY_ID:}
+      key-secret: ${HOMEFIXR_RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${HOMEFIXR_RAZORPAY_WEBHOOK_SECRET:}
+  ai:
+    # Support chatbot model (Milestone 5): Ollama from compose.yaml. Pull the model once with
+    # `docker compose exec ollama ollama pull qwen2.5:1.5b`. Swap the model with HOMEFIXR_AI_MODEL.
+    base-url: ${HOMEFIXR_AI_BASE_URL:http://localhost:11434}
+    model: ${HOMEFIXR_AI_MODEL:qwen2.5:1.5b}
+    timeout: 60s # CPU-only inference is slow
+    max-output-tokens: 200
+    hourly-messages-per-user: 30
+    daily-model-calls: 2000 # all users together; past it the app shows FAQs
   files:
     # Local-disk uploads (Milestone 1 decision); replace with object storage before deploying.
     local-dir: ${HOMEFIXR_FILES_LOCAL_DIR:./data/uploads}

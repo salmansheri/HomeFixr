@@ -8,6 +8,8 @@ import com.homefixr.backend.bookings.internal.BookingOffer;
 import com.homefixr.backend.bookings.internal.BookingOfferRepository;
 import com.homefixr.backend.bookings.internal.BookingRepository;
 import com.homefixr.backend.bookings.internal.Dispatcher;
+import com.homefixr.backend.bookings.internal.Review;
+import com.homefixr.backend.bookings.internal.ReviewRepository;
 import com.homefixr.backend.catalog.ServiceCatalog;
 import com.homefixr.backend.catalog.ServiceSummary;
 import com.homefixr.backend.common.error.ApiException;
@@ -72,11 +74,12 @@ public class BookingService {
     private final ApplicationEventPublisher events;
     private final StringRedisTemplate redis;
     private final TransactionTemplate tx;
+    private final ReviewRepository reviews;
 
     BookingService(BookingRepository bookings, BookingOfferRepository offers, BookingLogRepository timeline,
                    Dispatcher dispatcher, ServiceCatalog catalog, UserService users, WorkerService workers,
                    BookingSlots slots, BookingProperties props, ApplicationEventPublisher events,
-                   StringRedisTemplate redis, TransactionTemplate tx) {
+                   StringRedisTemplate redis, TransactionTemplate tx, ReviewRepository reviews) {
         this.bookings = bookings;
         this.offers = offers;
         this.timeline = timeline;
@@ -89,6 +92,7 @@ public class BookingService {
         this.events = events;
         this.redis = redis;
         this.tx = tx;
+        this.reviews = reviews;
     }
 
     // --- Customers ---
@@ -139,6 +143,41 @@ public class BookingService {
                 : bookings.findByCustomerIdAndStatusInOrderByCreatedAtDesc(customerId, FINISHED, PageRequest.of(0, 50))
                         .getContent();
         return list.stream().map(b -> toSummary(b, b.getWorkerId())).toList();
+    }
+
+    /** One review per completed booking, by its customer; adds the stars to the worker's rating. */
+    @Transactional
+    public BookingView review(UUID customerId, UUID bookingId, int stars, String comment) {
+        Booking b = bookings.findForUpdate(bookingId).orElseThrow(BookingService::notFound);
+        if (!customerId.equals(b.getCustomerId())) {
+            throw notFound();
+        }
+        if (b.getStatus() != BookingStatus.COMPLETED) {
+            throw new ApiException(ErrorCode.INVALID_STATE, "You can review a booking once the job is completed.");
+        }
+        if (reviews.existsById(bookingId)) {
+            throw new ApiException(ErrorCode.CONFLICT, "You've already reviewed this booking.");
+        }
+        reviews.save(new Review(bookingId, b.getWorkerId(), customerId, stars, blankToNull(comment)));
+        workers.recordRating(b.getWorkerId(), stars);
+        return toView(b, Actor.CUSTOMER);
+    }
+
+    /** A worker's latest reviews, newest first, with the reviewer's name. */
+    @Transactional(readOnly = true)
+    public List<ReviewView> reviewsOf(UUID workerId, int limit) {
+        return reviews.findByWorkerIdOrderByCreatedAtDesc(workerId, PageRequest.of(0, limit)).stream()
+                .map(r -> toReviewView(r, users.get(r.getCustomerId()).fullName()))
+                .toList();
+    }
+
+    /** For the payments module. */
+    @Transactional(readOnly = true)
+    public BookingBilling billing(UUID bookingId) {
+        Booking b = bookings.findById(bookingId).orElseThrow(BookingService::notFound);
+        return new BookingBilling(b.getId(), b.getCustomerId(), b.getWorkerId(), b.getStatus(), b.getServiceName(),
+                b.getAddressLabel(), b.getBasePrice(), b.getPriceUnit(), b.getScheduledFor(), b.getStartedAt(),
+                b.getCompletedAt());
     }
 
     // --- Workers ---
@@ -376,12 +415,15 @@ public class BookingService {
         boolean canCancel = viewer == Actor.CUSTOMER ? CUSTOMER_CAN_CANCEL.contains(b.getStatus())
                 : WORKER_CAN_CANCEL.contains(b.getStatus());
         String customerName = viewer == Actor.WORKER ? users.get(b.getCustomerId()).fullName() : null;
+        ReviewView review = b.getStatus() == BookingStatus.COMPLETED
+                ? reviews.findById(b.getId()).map(r -> toReviewView(r, null)).orElse(null) : null;
+        boolean canReview = viewer == Actor.CUSTOMER && b.getStatus() == BookingStatus.COMPLETED && review == null;
         return new BookingView(b.getId(), b.getStatus(), viewer, b.getServiceId(), b.getServiceName(),
                 b.getBasePrice(), b.getPriceUnit(), b.getAddressLabel(), b.getAddressLine(), b.getLatitude(),
                 b.getLongitude(), b.getScheduledFor(), b.getNote(), b.getCreatedAt(), b.getAcceptedAt(),
                 b.getCompletedAt(), b.getCancelledBy(), b.getCancelReason(), customerName,
-                b.getWorkerId() == null ? null : workers.card(b.getWorkerId()).orElse(null), canCancel,
-                timelineOf(b));
+                b.getWorkerId() == null ? null : workers.card(b.getWorkerId()).orElse(null), canCancel, canReview,
+                review, timelineOf(b));
     }
 
     private BookingSummary toSummary(Booking b, UUID counterpart) {
@@ -405,6 +447,10 @@ public class BookingService {
                 worker == null ? null : worker.fullName(), worker == null ? null : worker.phone(),
                 b.getDispatchRound(), b.getCancelledBy(), b.getCancelReason(), b.getCreatedAt(), offerViews,
                 timelineOf(b));
+    }
+
+    private static ReviewView toReviewView(Review r, String customerName) {
+        return new ReviewView(r.getBookingId(), r.getStars(), r.getComment(), customerName, r.getCreatedAt());
     }
 
     private List<BookingEventView> timelineOf(Booking b) {

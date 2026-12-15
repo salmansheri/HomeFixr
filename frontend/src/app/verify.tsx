@@ -87,6 +87,11 @@ export default function VerifyScreen() {
           <Button title="Send a new code" variant="ghost" loading={resending} onPress={resend} />
         )}
         <Button title="Change number" variant="ghost" onPress={() => router.back()} />
+        <ThemedText type="small" themeColor="textSecondary">
+          By continuing you agree to the HomeFixr terms and privacy notice: we keep your number, name and bookings to run
+          the service, and you can delete your account any time from your profile.
+        </ThemedText>
+        <Button title="Read the terms and privacy notice" variant="ghost" onPress={() => router.push('/legal')} />
       </View>
     </Screen>
   );

@@ -153,12 +153,6 @@ public class WorkerProfile {
         }
     }
 
-    /** Adds one review's stars (1 to 5) to the ratings aggregate. */
-    public void addRating(int stars) {
-        ratingSum += stars;
-        ratingCount++;
-    }
-
     /** Average stars rounded to one decimal, or null before the first review. */
     public Double getRatingAverage() {
         return ratingCount == 0 ? null : Math.round(ratingSum * 10.0 / ratingCount) / 10.0;

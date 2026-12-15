@@ -19,4 +19,8 @@ public interface AddressRepository extends JpaRepository<Address, UUID> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Address a set a.isDefault = false where a.userId = :userId and a.isDefault = true")
     void clearDefault(@Param("userId") UUID userId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from Address a where a.userId = :userId")
+    int deleteAllOfUser(@Param("userId") UUID userId);
 }

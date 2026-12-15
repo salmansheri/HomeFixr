@@ -4,10 +4,13 @@ import com.homefixr.backend.bookings.BookingService;
 import com.homefixr.backend.bookings.BookingSlots;
 import com.homefixr.backend.bookings.BookingSummary;
 import com.homefixr.backend.bookings.BookingView;
+import com.homefixr.backend.bookings.ReviewView;
 import com.homefixr.backend.bookings.SlotView;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
@@ -15,6 +18,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,6 +29,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "Bookings")
+@Validated
 @RestController
 @RequestMapping("/api/v1")
 public class BookingController {
@@ -36,6 +41,10 @@ public class BookingController {
             @Size(max = 500, message = "Keep the note under 500 characters") String note) {}
 
     public record CancelRequest(@Size(max = 300) String reason) {}
+
+    public record ReviewRequest(
+            @Min(value = 1, message = "Pick 1 to 5 stars") @Max(value = 5, message = "Pick 1 to 5 stars") int stars,
+            @Size(max = 500, message = "Keep the review under 500 characters") String comment) {}
 
     private final BookingService bookings;
     private final BookingSlots slots;
@@ -79,5 +88,20 @@ public class BookingController {
     public BookingView cancel(@AuthenticationPrincipal UUID userId, @PathVariable UUID id,
                               @Valid @RequestBody(required = false) CancelRequest req) {
         return bookings.cancel(userId, id, req == null ? null : req.reason());
+    }
+
+    @Operation(summary = "Review a completed booking",
+            description = "Customer only, once per booking. 409 INVALID_STATE before completion, CONFLICT if already reviewed.")
+    @PostMapping("/bookings/{id}/review")
+    public BookingView review(@AuthenticationPrincipal UUID userId, @PathVariable UUID id,
+                              @Valid @RequestBody ReviewRequest req) {
+        return bookings.review(userId, id, req.stars(), req.comment());
+    }
+
+    @Operation(summary = "A worker's latest reviews", description = "Newest first.")
+    @GetMapping("/workers/{workerId}/reviews")
+    public List<ReviewView> reviews(@PathVariable UUID workerId,
+                                    @RequestParam(defaultValue = "20") @Min(1) @Max(50) int limit) {
+        return bookings.reviewsOf(workerId, limit);
     }
 }

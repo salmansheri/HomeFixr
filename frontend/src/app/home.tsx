@@ -1,3 +1,4 @@
+import { useT } from '@/lib/i18n';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -25,6 +26,7 @@ import { useSession } from '@/lib/auth/use-session';
 
 export default function HomeScreen() {
   const session = useSession();
+  const t = useT();
   if (session.status !== 'signedIn') return null;
   const { user } = session;
   const isCustomer = user.roles.includes('CUSTOMER');
@@ -61,10 +63,12 @@ export default function HomeScreen() {
 
       <View style={styles.links}>
         {isCustomer ? (
-          <Button title="Your bookings" variant="secondary" onPress={() => router.push('/bookings')} />
+          <Button title={t('yourBookings')} variant="secondary" onPress={() => router.push('/bookings')} />
         ) : null}
-        {isWorker ? <Button title="Your jobs" variant="secondary" onPress={() => router.push('/jobs')} /> : null}
-        <Button title="Your profile" variant="secondary" onPress={() => router.push('/profile')} />
+        {isWorker ? <Button title={t('yourJobs')} variant="secondary" onPress={() => router.push('/jobs')} /> : null}
+        {isWorker ? <Button title={t('yourEarnings')} variant="secondary" onPress={() => router.push('/earnings')} /> : null}
+        <Button title={t('yourProfile')} variant="secondary" onPress={() => router.push('/profile')} />
+        <Button title={t('helpAndSupport')} variant="secondary" onPress={() => router.push('/support')} />
         {isCustomer && !isWorker ? (
           <Button title="Do repairs? Register as a worker" variant="ghost" onPress={() => router.push('/worker/register')} />
         ) : null}

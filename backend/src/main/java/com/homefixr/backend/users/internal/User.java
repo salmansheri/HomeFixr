@@ -93,6 +93,33 @@ public class User {
         this.status = status;
     }
 
+    @Column(name = "consent_version", length = 20)
+    private String consentVersion;
+
+    @Column(name = "consent_at")
+    private Instant consentAt;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
+    public void recordConsent(String version) {
+        this.consentVersion = version;
+        this.consentAt = Instant.now();
+    }
+
+    /**
+     * Account deletion: personal details are removed and the phone number is freed (replaced by a
+     * placeholder that can't be a real number), so the person can sign up again. Bookings and
+     * payments stay for the records, no longer linked to anything identifying.
+     */
+    public void anonymize() {
+        this.phone = "X" + id.toString().replace("-", "").substring(0, 15);
+        this.fullName = null;
+        this.email = null;
+        this.status = UserStatus.DELETED;
+        this.deletedAt = Instant.now();
+    }
+
     public UserAccount toAccount() {
         return new UserAccount(id, phone, fullName, email, status,
                 roles.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(roles)));

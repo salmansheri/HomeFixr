@@ -31,4 +31,6 @@ public record BookingView(
         @Schema(types = {"string", "null"}) String customerName,
         @Schema(nullable = true) WorkerCardView worker,
         boolean canCancel,
+        @Schema(description = "Customer only: whether they can still review this booking") boolean canReview,
+        @Schema(nullable = true) ReviewView review,
         List<BookingEventView> timeline) {}

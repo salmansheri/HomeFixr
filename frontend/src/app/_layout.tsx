@@ -1,3 +1,4 @@
+import { loadLanguage } from '@/lib/i18n';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { useEffect } from 'react';
@@ -13,6 +14,7 @@ import { startRealtime } from '@/lib/realtime';
 SplashScreen.preventAutoHideAsync();
 startNetworkWatch();
 bootstrapSession();
+loadLanguage();
 startRealtime();
 void startPush();
 
@@ -46,6 +48,7 @@ function RootNavigator() {
   return (
     <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />
+      <Stack.Screen name="legal" options={{ title: 'Terms and privacy' }} />
 
       <Stack.Protected guard={offline}>
         <Stack.Screen name="offline" options={{ headerShown: false }} />
@@ -75,6 +78,11 @@ function RootNavigator() {
         <Stack.Screen name="offers/[id]" options={{ title: 'Job request' }} />
         <Stack.Screen name="jobs/index" options={{ title: 'Your jobs' }} />
         <Stack.Screen name="jobs/[id]" options={{ title: 'Job' }} />
+        <Stack.Screen name="earnings" options={{ title: 'Your earnings' }} />
+        <Stack.Screen name="support/index" options={{ title: 'Help' }} />
+        <Stack.Screen name="support/chat" options={{ title: 'Ask HomeFixr' }} />
+        <Stack.Screen name="support/report" options={{ title: 'Report a problem' }} />
+        <Stack.Screen name="chat/[bookingId]" options={{ title: 'Chat' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn}>

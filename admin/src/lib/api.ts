@@ -258,3 +258,257 @@ export function reassignBooking(id: string, workerId: string) {
     body: JSON.stringify({ workerId }),
   });
 }
+
+// --- Payments (Milestone 4) ---
+
+export type PaymentStatus = "DUE" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED";
+export type PaymentMethod = "ONLINE" | "CASH";
+export type LedgerType = "EARNING" | "COMMISSION" | "REFUND" | "PAYOUT" | "SETTLEMENT";
+/** Amounts are INR. */
+export type AdminPaymentSummary = {
+  id: string;
+  receiptNumber: string;
+  bookingId: string;
+  serviceName: string;
+  customerName: string | null;
+  workerName: string | null;
+  amount: number;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  commissionAmount: number | null;
+  refundedAmount: number;
+  paidAt: string | null;
+  createdAt: string;
+};
+export type AdminPayment = AdminPaymentSummary & {
+  customerId: string;
+  customerPhone: string;
+  workerId: string;
+  workerPhone: string;
+  commissionPercent: number | null;
+  refundable: number;
+  gatewayLinkId: string | null;
+  gatewayPaymentId: string | null;
+  refunds: {
+    id: string;
+    amount: number;
+    reason: string;
+    gatewayRefundId: string | null;
+    createdByName: string | null;
+    createdAt: string;
+  }[];
+};
+export type PaymentsOverview = {
+  paidCount: number;
+  collectedOnline: number;
+  collectedCash: number;
+  commission: number;
+  refunded: number;
+  owedToWorkers: number;
+  owedByWorkers: number;
+  commissionPercent: number;
+};
+export type Commission = { percent: number; updatedAt: string; updatedByName: string | null };
+export type WorkerBalance = {
+  workerId: string;
+  fullName: string | null;
+  phone: string;
+  /** Positive: HomeFixr owes the worker. Negative: the worker owes commission. */
+  balance: number;
+  lastPayoutAt: string | null;
+};
+export type WorkerLedger = {
+  workerId: string;
+  balance: number;
+  entries: {
+    id: number;
+    type: LedgerType;
+    amount: number;
+    bookingId: string | null;
+    reference: string | null;
+    note: string | null;
+    createdAt: string;
+  }[];
+};
+
+export function listPayments(statuses: PaymentStatus[], page = 0) {
+  const q = new URLSearchParams({ page: String(page), size: "20" });
+  statuses.forEach((s) => q.append("status", s));
+  return adminFetch<Page<AdminPaymentSummary>>(`/api/v1/admin/payments?${q}`);
+}
+
+export function getPaymentsOverview() {
+  return adminFetch<PaymentsOverview>("/api/v1/admin/payments/overview");
+}
+
+export function getPayment(id: string) {
+  return adminFetch<AdminPayment>(`/api/v1/admin/payments/${encodeURIComponent(id)}`);
+}
+
+export function refundPayment(id: string, amount: number, reason: string) {
+  return adminFetch<AdminPayment>(`/api/v1/admin/payments/${encodeURIComponent(id)}/refunds`, {
+    method: "POST",
+    body: JSON.stringify({ amount, reason }),
+  });
+}
+
+export function getCommission() {
+  return adminFetch<Commission>("/api/v1/admin/settings/commission");
+}
+
+export function setCommission(percent: number) {
+  return adminFetch<Commission>("/api/v1/admin/settings/commission", {
+    method: "PUT",
+    body: JSON.stringify({ percent }),
+  });
+}
+
+export function listWorkerBalances(page = 0) {
+  return adminFetch<Page<WorkerBalance>>(`/api/v1/admin/payouts?page=${page}&size=20`);
+}
+
+export function getWorkerLedger(workerId: string) {
+  return adminFetch<WorkerLedger>(`/api/v1/admin/payouts/${encodeURIComponent(workerId)}`);
+}
+
+export function recordPayout(
+  workerId: string,
+  input: { type: "PAYOUT" | "SETTLEMENT"; amount: number; reference?: string; note?: string },
+) {
+  return adminFetch<WorkerLedger>(`/api/v1/admin/payouts/${encodeURIComponent(workerId)}`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+// --- Support (Milestone 5) ---
+
+export type TicketStatus = "OPEN" | "ASSIGNED" | "RESOLVED";
+export type TicketCategory = "COMPLAINT" | "DISPUTE" | "SAFETY" | "OTHER";
+export type TicketSource = "CHATBOT" | "REPORT" | "SOS";
+export type KbTopic = "BOOKING" | "CANCELLATION" | "PAYMENT" | "REFUND" | "PRICING" | "ACCOUNT" | "SAFETY" | "WORKER";
+export type ChatMessage = {
+  id: number;
+  role: "USER" | "BOT";
+  content: string;
+  createdAt: string;
+  feedback: number | null;
+};
+export type AdminTicketSummary = {
+  id: string;
+  number: number;
+  category: TicketCategory;
+  source: TicketSource;
+  status: TicketStatus;
+  userName: string | null;
+  userPhone: string;
+  assigneeName: string | null;
+  description: string;
+  createdAt: string;
+};
+export type AdminTicket = Omit<AdminTicketSummary, "assigneeName"> & {
+  userId: string;
+  assigneeId: string | null;
+  assigneeName: string | null;
+  bookingId: string | null;
+  resolution: string | null;
+  resolvedAt: string | null;
+  transcript: ChatMessage[];
+};
+export type KbArticle = {
+  id: number;
+  topic: KbTopic;
+  question: string;
+  answer: string;
+  keywords: string;
+  active: boolean;
+  updatedAt: string;
+};
+export type KbArticleInput = Omit<KbArticle, "id" | "updatedAt">;
+export type UnansweredQuestion = {
+  id: number;
+  conversationId: string;
+  question: string;
+  language: "en" | "ta";
+  createdAt: string;
+};
+export type SupportMetrics = {
+  days: number;
+  conversations: number;
+  botReplies: number;
+  answered: number;
+  escalations: number;
+  helpful: number;
+  notHelpful: number;
+  cachedReplies: number;
+  avgModelLatencyMs: number | null;
+  modelTokens: number;
+  openTickets: number;
+};
+
+export function listTickets(statuses: TicketStatus[], page = 0) {
+  const q = new URLSearchParams({ page: String(page), size: "20" });
+  statuses.forEach((s) => q.append("status", s));
+  return adminFetch<Page<AdminTicketSummary>>(`/api/v1/admin/support/tickets?${q}`);
+}
+
+export function getTicket(id: string) {
+  return adminFetch<AdminTicket>(`/api/v1/admin/support/tickets/${encodeURIComponent(id)}`);
+}
+
+export function assignTicket(id: string) {
+  return adminFetch<AdminTicket>(`/api/v1/admin/support/tickets/${encodeURIComponent(id)}/assign`, { method: "POST" });
+}
+
+export function resolveTicket(id: string, resolution: string) {
+  return adminFetch<AdminTicket>(`/api/v1/admin/support/tickets/${encodeURIComponent(id)}/resolve`, {
+    method: "POST",
+    body: JSON.stringify({ resolution }),
+  });
+}
+
+export function getSupportMetrics(days = 30) {
+  return adminFetch<SupportMetrics>(`/api/v1/admin/support/metrics?days=${days}`);
+}
+
+export function listKbArticles() {
+  return adminFetch<KbArticle[]>("/api/v1/admin/support/kb");
+}
+
+export function saveKbArticle(id: number | null, input: KbArticleInput) {
+  return adminFetch<KbArticle>(id == null ? "/api/v1/admin/support/kb" : `/api/v1/admin/support/kb/${id}`, {
+    method: id == null ? "POST" : "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+export function listUnanswered(page = 0) {
+  return adminFetch<Page<UnansweredQuestion>>(`/api/v1/admin/support/unanswered?page=${page}&size=20`);
+}
+
+export function markUnansweredHandled(id: number) {
+  return adminFetch<void>(`/api/v1/admin/support/unanswered/${id}/handled`, { method: "POST" });
+}
+
+// --- Dashboard (Milestone 5) ---
+
+export type Dashboard = {
+  bookingsToday: number;
+  openBookings: number;
+  findingWorker: number;
+  completedLast7Days: number;
+  cancelledLast7Days: number;
+  collectedLast30Days: number;
+  commissionLast30Days: number;
+  workersOnlineNow: number;
+  approvedWorkers: number;
+  workersAwaitingReview: number;
+  customers: number;
+  openSupportTickets: number;
+  openSafetyTickets: number;
+  last14Days: { date: string; booked: number; completed: number; collected: number }[];
+};
+
+export function getDashboard() {
+  return adminFetch<Dashboard>("/api/v1/admin/dashboard");
+}

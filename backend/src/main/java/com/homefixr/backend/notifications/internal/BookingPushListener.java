@@ -65,6 +65,25 @@ class BookingPushListener {
                     data(m, "/offers/" + m.bookingId()));
             case OFFERS_CLOSED -> { } // the app refreshes over the WebSocket; no push needed
             case STATUS_CHANGED -> statusChanged(m, service);
+            case PAYMENT_UPDATED -> {
+                if (m.actor() == Actor.CUSTOMER) {
+                    toWorker(m, "Payment received", "The customer paid online for the " + service + " job.",
+                            "/jobs/" + m.bookingId());
+                } else if (m.actor() == Actor.ADMIN) {
+                    toCustomer(m, "Refund issued", "HomeFixr refunded your " + service + " payment.",
+                            "/bookings/" + m.bookingId());
+                }
+            }
+            case CHAT_MESSAGE -> {
+                // The text stays in the app; the push only says there is a message.
+                if (m.actor() == Actor.CUSTOMER) {
+                    toWorker(m, "New message", "The customer wrote about the " + service + " job.",
+                            "/chat/" + m.bookingId());
+                } else {
+                    toCustomer(m, "New message", "Your worker wrote about the " + service + " job.",
+                            "/chat/" + m.bookingId());
+                }
+            }
         }
     }
 

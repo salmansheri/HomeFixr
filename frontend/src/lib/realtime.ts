@@ -10,7 +10,7 @@ import { queryClient } from '@/lib/query-client';
  * one the matching React Query data is refetched, so REST stays the source of truth. While the
  * socket is down, booking hooks fall back to polling (see useRealtimeConnected).
  */
-type ServerMessage = { type: 'READY' | 'STATUS_CHANGED' | 'OFFERED' | 'OFFERS_CLOSED'; bookingId?: string };
+type ServerMessage = { type: 'READY' | 'STATUS_CHANGED' | 'PAYMENT_UPDATED' | 'CHAT_MESSAGE' | 'OFFERED' | 'OFFERS_CLOSED'; bookingId?: string };
 
 const WS_URL = `${API_URL.replace(/^http/, 'ws')}/ws/v1/events`;
 const MAX_BACKOFF_MS = 30_000;
@@ -37,7 +37,11 @@ function onMessage(message: ServerMessage) {
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
       queryClient.invalidateQueries({ queryKey: ['worker'] });
       break;
+    case 'CHAT_MESSAGE':
+      if (message.bookingId) queryClient.invalidateQueries({ queryKey: ['bookings', 'chat', message.bookingId] });
+      break;
     case 'STATUS_CHANGED':
+    case 'PAYMENT_UPDATED':
       queryClient.invalidateQueries({ queryKey: ['bookings'] });
       queryClient.invalidateQueries({ queryKey: ['worker'] });
       break;

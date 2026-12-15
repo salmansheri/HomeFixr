@@ -191,7 +191,9 @@ public class WorkerService {
         if (stars < 1 || stars > 5) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "Ratings are 1 to 5 stars.");
         }
-        load(workerId).addRating(stars);
+        if (profiles.addRating(workerId, stars) == 0) {
+            throw new NotFoundException("Worker not found.");
+        }
     }
 
     private WorkerProfile load(UUID workerId) {

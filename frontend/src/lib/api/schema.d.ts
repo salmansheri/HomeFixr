@@ -93,6 +93,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/settings/commission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Commission rate */
+        get: operations["commission"];
+        /**
+         * Change the commission rate
+         * @description 0 to 50%. Applies to payments made from now on.
+         */
+        put: operations["setCommission"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/services/{id}": {
         parameters: {
             query?: never;
@@ -166,6 +187,26 @@ export interface paths {
          * @description First accept wins. 409 BOOKING_TAKEN if someone was faster, OFFER_EXPIRED if the offer ran out or the customer cancelled.
          */
         post: operations["accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker/jobs/{id}/cash-received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a cash payment
+         * @description The job's worker, after the customer paid in cash. Repeating it is a no-op.
+         */
+        post: operations["cashReceived"];
         delete?: never;
         options?: never;
         head?: never;
@@ -291,6 +332,46 @@ export interface paths {
          * @description Leave scheduledFor empty for as soon as possible. 409 NO_WORKERS_NEARBY if no one is online near the address for an ASAP booking.
          */
         post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review a completed booking
+         * @description Customer only, once per booking. 409 INVALID_STATE before completion, CONFLICT if already reviewed.
+         */
+        post: operations["review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{id}/payment/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay online
+         * @description Customer only. Returns a Razorpay payment link (UPI or card) to open in a browser; the same link until it's paid. Then refetch the payment. testMode: the local stand-in, no real money.
+         */
+        post: operations["link"];
         delete?: never;
         options?: never;
         head?: never;
@@ -455,6 +536,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/payouts/{workerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A worker's ledger */
+        get: operations["ledger"];
+        put?: never;
+        /**
+         * Record a payout or settlement
+         * @description Money that moved outside the app, e.g. a UPI transfer.
+         */
+        post: operations["recordPayout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refund a payment
+         * @description Part or all of what's left. Online payments go back through Razorpay; cash refunds are only recorded. The worker's ledger loses their share.
+         */
+        post: operations["refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/categories": {
         parameters: {
             query?: never;
@@ -554,6 +676,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workers/{workerId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A worker's latest reviews
+         * @description Newest first.
+         */
+        get: operations["reviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workers/nearby": {
         parameters: {
             query?: never;
@@ -606,6 +748,26 @@ export interface paths {
          * @description active=true: accepted and in progress; false: the last 50 finished ones.
          */
         get: operations["jobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My earnings
+         * @description Balance and the latest 100 ledger entries, payouts included.
+         */
+        get: operations["earnings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -751,6 +913,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/{id}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A completed booking's payment
+         * @description For its customer or worker. Once paid it carries the receipt number. 409 INVALID_STATE before completion.
+         */
+        get: operations["get_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/booking-slots": {
         parameters: {
             query?: never;
@@ -799,7 +981,84 @@ export interface paths {
             cookie?: never;
         };
         /** A worker's registration */
-        get: operations["get_3"];
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Worker balances
+         * @description Workers with ledger entries, largest balance first.
+         */
+        get: operations["balances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Payments, newest first
+         * @description Filter with one or more status values; none means all.
+         */
+        get: operations["list_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A payment with its refunds */
+        get: operations["get_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Payment totals
+         * @description All-time money in, commission, refunds and worker balances, in INR.
+         */
+        get: operations["overview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -819,7 +1078,7 @@ export interface paths {
          * Bookings, newest first
          * @description Filter with one or more status values; none means all.
          */
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -836,7 +1095,7 @@ export interface paths {
             cookie?: never;
         };
         /** A booking with its offers and timeline */
-        get: operations["get_4"];
+        get: operations["get_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -967,6 +1226,15 @@ export interface components {
             longitude: number;
             isDefault: boolean;
         };
+        CommissionRequest: {
+            percent: number;
+        };
+        CommissionView: {
+            percent: number;
+            /** Format: date-time */
+            updatedAt: string;
+            updatedByName: string | null;
+        };
         ServiceRequest: {
             /** Format: int64 */
             categoryId: number;
@@ -1067,7 +1335,21 @@ export interface components {
             customerName: string | null;
             worker: components["schemas"]["WorkerCardView"] | null;
             canCancel: boolean;
+            /** @description Customer only: whether they can still review this booking */
+            canReview: boolean;
+            review: components["schemas"]["ReviewView"] | null;
             timeline: components["schemas"]["BookingEventView"][];
+        };
+        ReviewView: {
+            /** Format: uuid */
+            bookingId: string;
+            /** Format: int32 */
+            stars: number;
+            comment: string | null;
+            /** @description The customer's name, for public lists */
+            customerName: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         WorkerCardView: {
             /** Format: uuid */
@@ -1081,6 +1363,42 @@ export interface components {
             ratingAverage: number | null;
             /** Format: int32 */
             ratingCount: number;
+        };
+        PaymentView: {
+            /** Format: uuid */
+            bookingId: string;
+            /** @enum {string} */
+            status: "DUE" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED";
+            /**
+             * @description Null until paid, unless an online payment was started
+             * @enum {string|null}
+             */
+            method: "ONLINE" | "CASH" | null;
+            /** @description What the customer pays: the base price, or base price times billedHours */
+            amount: number;
+            serviceName: string;
+            basePrice: number;
+            /** @enum {string} */
+            priceUnit: "VISIT" | "HOUR";
+            /**
+             * Format: int32
+             * @description Hours charged, rounded up (minimum 1); null for per-visit prices
+             */
+            billedHours: number | null;
+            addressLabel: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            customerName: string | null;
+            workerName: string | null;
+            /** @description Set once paid, e.g. HF-000042 */
+            receiptNumber: string | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            refundedAmount: number;
+            /** @description Worker only: HomeFixr's commission on this job */
+            commissionAmount: number | null;
+            /** @description Worker only: amount minus commission and refunds */
+            workerEarning: number | null;
         };
         JobStatusRequest: {
             /** @enum {string} */
@@ -1116,6 +1434,15 @@ export interface components {
             scheduledFor?: string;
             note?: string;
         };
+        ReviewRequest: {
+            /** Format: int32 */
+            stars?: number;
+            comment?: string;
+        };
+        PaymentLinkResponse: {
+            url: string;
+            testMode: boolean;
+        };
         CancelRequest: {
             reason?: string;
         };
@@ -1147,6 +1474,83 @@ export interface components {
         };
         RejectRequest: {
             reason: string;
+        };
+        PayoutRequest: {
+            /**
+             * @description PAYOUT: HomeFixr paid the worker. SETTLEMENT: the worker paid HomeFixr.
+             * @enum {string}
+             */
+            type: "PAYOUT" | "SETTLEMENT";
+            amount: number;
+            reference?: string;
+            note?: string;
+        };
+        EarningsView: {
+            /** Format: uuid */
+            workerId: string;
+            balance: number;
+            entries: components["schemas"]["LedgerEntryView"][];
+        };
+        LedgerEntryView: {
+            /** Format: int64 */
+            id: number;
+            /** @enum {string} */
+            type: "EARNING" | "COMMISSION" | "REFUND" | "PAYOUT" | "SETTLEMENT";
+            amount: number;
+            /** Format: uuid */
+            bookingId: string | null;
+            reference: string | null;
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RefundRequest: {
+            amount: number;
+            reason: string;
+        };
+        AdminPaymentView: {
+            /** Format: uuid */
+            id: string;
+            receiptNumber: string;
+            /** Format: uuid */
+            bookingId: string;
+            serviceName: string;
+            /** Format: uuid */
+            customerId: string;
+            customerName: string | null;
+            customerPhone: string;
+            /** Format: uuid */
+            workerId: string;
+            workerName: string | null;
+            workerPhone: string;
+            amount: number;
+            /** @enum {string} */
+            method: "ONLINE" | "CASH";
+            /** @enum {string} */
+            status: "DUE" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED";
+            commissionPercent: number | null;
+            commissionAmount: number | null;
+            refundedAmount: number;
+            /** @description What can still be refunded */
+            refundable: number;
+            gatewayLinkId: string | null;
+            gatewayPaymentId: string | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            refunds: components["schemas"]["RefundView"][];
+        };
+        RefundView: {
+            /** Format: uuid */
+            id: string;
+            amount: number;
+            reason: string;
+            /** @description Razorpay refund id; null for cash payments */
+            gatewayRefundId: string | null;
+            createdByName: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         ReassignRequest: {
             /** Format: uuid */
@@ -1326,6 +1730,70 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        PageResponseWorkerBalanceSummary: {
+            items: components["schemas"]["WorkerBalanceSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        WorkerBalanceSummary: {
+            /** Format: uuid */
+            workerId: string;
+            fullName: string | null;
+            phone: string;
+            /** @description Positive: HomeFixr owes the worker. Negative: the worker owes commission. */
+            balance: number;
+            /** Format: date-time */
+            lastPayoutAt: string | null;
+        };
+        AdminPaymentSummary: {
+            /** Format: uuid */
+            id: string;
+            receiptNumber: string;
+            /** Format: uuid */
+            bookingId: string;
+            serviceName: string;
+            customerName: string | null;
+            workerName: string | null;
+            amount: number;
+            /** @enum {string} */
+            method: "ONLINE" | "CASH";
+            /** @enum {string} */
+            status: "DUE" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED";
+            commissionAmount: number | null;
+            refundedAmount: number;
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PageResponseAdminPaymentSummary: {
+            items: components["schemas"]["AdminPaymentSummary"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PaymentsOverviewView: {
+            /** Format: int64 */
+            paidCount: number;
+            collectedOnline: number;
+            collectedCash: number;
+            commission: number;
+            refunded: number;
+            owedToWorkers: number;
+            owedByWorkers: number;
+            commissionPercent: number;
         };
         AdminBookingSummary: {
             /** Format: uuid */
@@ -1534,6 +2002,50 @@ export interface operations {
             };
         };
     };
+    commission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommissionView"];
+                };
+            };
+        };
+    };
+    setCommission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommissionView"];
+                };
+            };
+        };
+    };
     updateService: {
         parameters: {
             query?: never;
@@ -1664,6 +2176,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    cashReceived: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentView"];
                 };
             };
         };
@@ -1855,6 +2389,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentLinkResponse"];
                 };
             };
         };
@@ -2073,6 +2655,80 @@ export interface operations {
             };
         };
     };
+    ledger: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningsView"];
+                };
+            };
+        };
+    };
+    recordPayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningsView"];
+                };
+            };
+        };
+    };
+    refund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminPaymentView"];
+                };
+            };
+        };
+    };
     listCategories: {
         parameters: {
             query?: never;
@@ -2235,6 +2891,30 @@ export interface operations {
             };
         };
     };
+    reviews: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                workerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ReviewView"][];
+                };
+            };
+        };
+    };
     nearby: {
         parameters: {
             query: {
@@ -2298,6 +2978,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["BookingSummary"][];
+                };
+            };
+        };
+    };
+    earnings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EarningsView"];
                 };
             };
         };
@@ -2452,6 +3152,28 @@ export interface operations {
             };
         };
     };
+    get_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentView"];
+                };
+            };
+        };
+    };
     slots: {
         parameters: {
             query?: never;
@@ -2496,7 +3218,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2518,7 +3240,96 @@ export interface operations {
             };
         };
     };
+    balances: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseWorkerBalanceSummary"];
+                };
+            };
+        };
+    };
     list_3: {
+        parameters: {
+            query?: {
+                status?: ("DUE" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED")[];
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseAdminPaymentSummary"];
+                };
+            };
+        };
+    };
+    get_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AdminPaymentView"];
+                };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentsOverviewView"];
+                };
+            };
+        };
+    };
+    list_4: {
         parameters: {
             query?: {
                 status?: ("REQUESTED" | "ACCEPTED" | "ON_THE_WAY" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED")[];
@@ -2542,7 +3353,7 @@ export interface operations {
             };
         };
     };
-    get_4: {
+    get_6: {
         parameters: {
             query?: never;
             header?: never;

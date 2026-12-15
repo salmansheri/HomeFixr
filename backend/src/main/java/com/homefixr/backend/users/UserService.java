@@ -6,6 +6,7 @@ import com.homefixr.backend.users.internal.User;
 import com.homefixr.backend.users.internal.UserRepository;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +18,12 @@ public class UserService {
     private final UserRepository users;
     private final AddressRepository addresses;
 
-    UserService(UserRepository users, AddressRepository addresses) {
+    private final ApplicationEventPublisher events;
+
+    UserService(UserRepository users, AddressRepository addresses, ApplicationEventPublisher events) {
         this.users = users;
         this.addresses = addresses;
+        this.events = events;
     }
 
     /** One of the user's own saved addresses, or 404. */
@@ -73,6 +77,22 @@ public class UserService {
             user.setEmail(email.isBlank() ? null : email.strip().toLowerCase());
         }
         return user.toAccount();
+    }
+
+    @Transactional
+    public void recordConsent(UUID userId, String version) {
+        load(userId).recordConsent(version);
+    }
+
+    /**
+     * Removes the user's personal details and saved addresses. Callers check first that nothing is
+     * still open (see the privacy module). Publishes {@link UserDeletedEvent} so sessions end.
+     */
+    @Transactional
+    public void anonymize(UUID userId) {
+        addresses.deleteAllOfUser(userId);
+        load(userId).anonymize();
+        events.publishEvent(new UserDeletedEvent(userId));
     }
 
     private User load(UUID userId) {

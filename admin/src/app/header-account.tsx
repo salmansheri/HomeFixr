@@ -21,6 +21,15 @@ export async function HeaderAccount() {
         <Link href="/bookings" className="text-ink-muted hover:text-ink">
           Bookings
         </Link>
+        <Link href="/payments" className="text-ink-muted hover:text-ink">
+          Payments
+        </Link>
+        <Link href="/payouts" className="text-ink-muted hover:text-ink">
+          Payouts
+        </Link>
+        <Link href="/support" className="text-ink-muted hover:text-ink">
+          Support
+        </Link>
         <Link href="/workers" className="text-ink-muted hover:text-ink">
           Workers
         </Link>

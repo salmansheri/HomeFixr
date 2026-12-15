@@ -36,6 +36,8 @@ public class SecurityConfig {
                                 "/api/v1/system/**",
                                 "/api/v1/auth/**",
                                 "/ws/v1/events", // authenticates with its first message (RealtimeHub)
+                                "/api/v1/payments/razorpay/**", // Razorpay callback and webhook: HMAC-signed
+                                "/api/v1/payments/stub/**", // test checkout page, only without Razorpay keys
                                 "/actuator/health/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html",
@@ -43,7 +45,7 @@ public class SecurityConfig {
                                 "/error")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories", "/api/v1/categories/**", "/api/v1/services",
-                                "/api/v1/services/**").permitAll()
+                                "/api/v1/services/**", "/api/v1/support/faqs").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o

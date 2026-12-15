@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
 import { DetailLine, StatusPill } from '@/components/booking-parts';
+import { CashReceivedControl, WorkerPayment } from '@/components/payment-parts';
+import { SupportLinks } from '@/components/support-links';
+import { usePayment } from '@/features/payments/hooks';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,8 +40,12 @@ function openMaps(job: Booking) {
 
 function Job({ job }: { job: Booking }) {
   const active = job.status === 'ACCEPTED' || job.status === 'ON_THE_WAY' || job.status === 'IN_PROGRESS';
+  const payment = usePayment(job.id, job.status === 'COMPLETED');
   return (
-    <Screen footer={active ? <JobActions job={job} /> : null}>
+    <Screen
+      footer={
+        active ? <JobActions job={job} /> : payment.data?.status === 'DUE' ? <CashReceivedControl job={job} /> : null
+      }>
       <View style={styles.header}>
         <StatusPill status={job.status} label={jobStatusLabel(job.status)} />
         <ThemedText type="subtitle" style={styles.title}>
@@ -56,6 +63,9 @@ function Job({ job }: { job: Booking }) {
           </ThemedText>
         ) : null}
       </View>
+
+      <WorkerPayment job={job} />
+      <SupportLinks bookingId={job.id} status={job.status} />
 
       <View style={styles.details}>
         <DetailLine icon="account-outline" label="Customer">

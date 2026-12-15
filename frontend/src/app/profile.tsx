@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { Spacing } from '@/constants/theme';
-import { useUpdateProfile } from '@/features/profile/hooks';
+import { ChipGroup } from '@/components/ui/chip';
+import { useDeleteAccount, useUpdateProfile } from '@/features/profile/hooks';
+import { setLanguage, useLanguage, useT, type Language } from '@/lib/i18n';
 import { useTheme } from '@/hooks/use-theme';
 import { fieldError, toUserMessage } from '@/lib/api/errors';
 import { signOut } from '@/lib/auth/session-store';
@@ -85,6 +87,8 @@ export default function ProfileScreen() {
           <Button title="Worker registration" variant="secondary" onPress={() => router.push('/worker/register')} />
         ) : null}
         <Button title="Sign out" variant="ghost" onPress={() => signOut()} />
+        <LanguagePicker />
+        <DeleteAccount />
       </View>
     </Screen>
   );
@@ -94,3 +98,44 @@ const styles = StyleSheet.create({
   readonly: { gap: Spacing.one },
   links: { gap: Spacing.two, marginTop: Spacing.three },
 });
+
+/** Two steps: the first tap explains what happens, the second deletes. */
+function DeleteAccount() {
+  const [confirming, setConfirming] = useState(false);
+  const remove = useDeleteAccount();
+  if (!confirming) {
+    return <Button title="Delete my account" variant="ghost" onPress={() => setConfirming(true)} />;
+  }
+  return (
+    <View style={{ gap: Spacing.two }} accessibilityLiveRegion="polite">
+      <ThemedText type="smallBold">Delete your account?</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary">
+        Your name, number, email and saved addresses are removed and you are signed out. Past bookings and payments are
+        kept for our records without your details. This can’t be undone.
+      </ThemedText>
+      {remove.isError ? (
+        <ThemedText type="small" themeColor="danger" accessibilityRole="alert">
+          {toUserMessage(remove.error)}
+        </ThemedText>
+      ) : null}
+      <Button title="Delete for good" variant="danger" loading={remove.isPending} onPress={() => remove.mutate()} />
+      <Button title="Keep my account" variant="ghost" disabled={remove.isPending} onPress={() => setConfirming(false)} />
+    </View>
+  );
+}
+
+function LanguagePicker() {
+  const t = useT();
+  const lang = useLanguage();
+  return (
+    <ChipGroup<Language>
+      label={t('language')}
+      options={[
+        { value: 'en', label: 'English' },
+        { value: 'ta', label: 'தமிழ்' },
+      ]}
+      selected={[lang]}
+      onToggle={(l) => setLanguage(l)}
+    />
+  );
+}

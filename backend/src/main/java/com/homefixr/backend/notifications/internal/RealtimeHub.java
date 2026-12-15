@@ -125,7 +125,8 @@ class RealtimeHub extends TextWebSocketHandler {
     /** Called for every booking event this instance receives. */
     void deliver(BookingMessage m) {
         Set<UUID> recipients = new LinkedHashSet<>(m.workerIds());
-        if (m.type() == BookingMessage.Type.STATUS_CHANGED) {
+        if (m.type() == BookingMessage.Type.STATUS_CHANGED || m.type() == BookingMessage.Type.PAYMENT_UPDATED
+                || m.type() == BookingMessage.Type.CHAT_MESSAGE) {
             recipients.add(m.customerId());
             if (m.workerId() != null) {
                 recipients.add(m.workerId());

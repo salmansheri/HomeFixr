@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Knowledge base · HomeFixr Admin" };
 export default function KnowledgePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link href="/support" className="text-sm text-ink-muted underline-offset-4 hover:underline">
+      <Link href="/support" className="inline-block text-sm text-ink-muted underline-offset-4 hover:underline">
         ← Support inbox
       </Link>
       <header className="space-y-1">

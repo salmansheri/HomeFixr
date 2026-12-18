@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Ticket · HomeFixr Admin" };
 export default function TicketPage({ params }: PageProps<"/support/[id]">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link href="/support" className="text-sm text-ink-muted underline-offset-4 hover:underline">
+      <Link href="/support" className="inline-block text-sm text-ink-muted underline-offset-4 hover:underline">
         ← Support inbox
       </Link>
       <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>

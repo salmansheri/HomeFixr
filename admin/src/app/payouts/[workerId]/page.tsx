@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Worker payouts · HomeFixr Admin" };
 export default function WorkerPayoutsPage({ params }: PageProps<"/payouts/[workerId]">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link href="/payouts" className="text-sm text-ink-muted underline-offset-4 hover:underline">
+      <Link href="/payouts" className="inline-block text-sm text-ink-muted underline-offset-4 hover:underline">
         ← All payouts
       </Link>
       <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>

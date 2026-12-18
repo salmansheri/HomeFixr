@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { listWorkers, type VerificationStatus } from "@/lib/api";
 import { formatDateTime, formatPhone } from "@/lib/format";
 
+import { RefreshButton } from "../refresh-button";
 import { STATUSES, StatusBadge } from "./status";
 
 export const metadata: Metadata = { title: "Workers · HomeFixr Admin" };
@@ -12,7 +13,10 @@ export const metadata: Metadata = { title: "Workers · HomeFixr Admin" };
 export default function WorkersPage({ searchParams }: PageProps<"/workers">) {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <h1 className="text-2xl font-semibold">Workers</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Workers</h1>
+        <RefreshButton />
+      </div>
       <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
         <WorkerList searchParams={searchParams} />
       </Suspense>

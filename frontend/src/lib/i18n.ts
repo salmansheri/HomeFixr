@@ -22,7 +22,6 @@ const STRINGS = {
   yourProfile: { en: 'Your profile', ta: 'உங்கள் சுயவிவரம்' },
   helpAndSupport: { en: 'Help and support', ta: 'உதவி மற்றும் ஆதரவு' },
   // Help
-  askAssistant: { en: 'Ask the assistant', ta: 'உதவியாளரிடம் கேளுங்கள்' },
   reportProblem: { en: 'Report a problem', ta: 'பிரச்சனையைப் புகாரளிக்கவும்' },
   inDanger: { en: 'In danger? Call 112', ta: 'ஆபத்தில் இருக்கிறீர்களா? 112 ஐ அழைக்கவும்' },
   yourRequests: { en: 'Your requests', ta: 'உங்கள் கோரிக்கைகள்' },

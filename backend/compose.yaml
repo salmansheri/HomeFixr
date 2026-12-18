@@ -23,22 +23,6 @@ services:
     ports:
       - '5673:5672' # 5672 is used by another project's RabbitMQ on this machine
       - '15673:15672'
-  # Traces, metrics and logs (Grafana on http://localhost:3001, admin/admin).
-  grafana-lgtm:
-    image: 'grafana/otel-lgtm:latest'
-    ports:
-      - '3001:3000'
-      - '4317:4317'
-      - '4318:4318'
-  # Support chatbot model (Milestone 5). Pull the model once:
-  #   docker compose exec ollama ollama pull qwen2.5:1.5b
-  ollama:
-    image: 'ollama/ollama:latest'
-    ports:
-      - '11434:11434'
-    volumes:
-      - 'ollama-data:/root/.ollama'
 
 volumes:
   postgres-data:
-  ollama-data:

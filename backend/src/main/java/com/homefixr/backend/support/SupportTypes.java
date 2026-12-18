@@ -9,10 +9,8 @@ public final class SupportTypes {
 
     public enum TicketCategory { COMPLAINT, DISPUTE, SAFETY, OTHER }
 
-    /** CHATBOT: handed off by the bot. REPORT: "Report a problem". SOS: the emergency button. */
-    public enum TicketSource { CHATBOT, REPORT, SOS }
+    /** REPORT: "Report a problem". SOS: the emergency button. */
+    public enum TicketSource { REPORT, SOS }
 
     public enum TicketStatus { OPEN, ASSIGNED, RESOLVED }
-
-    public enum ChatRole { USER, BOT }
 }

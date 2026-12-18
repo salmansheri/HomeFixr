@@ -80,7 +80,6 @@ function RootNavigator() {
         <Stack.Screen name="jobs/[id]" options={{ title: 'Job' }} />
         <Stack.Screen name="earnings" options={{ title: 'Your earnings' }} />
         <Stack.Screen name="support/index" options={{ title: 'Help' }} />
-        <Stack.Screen name="support/chat" options={{ title: 'Ask HomeFixr' }} />
         <Stack.Screen name="support/report" options={{ title: 'Report a problem' }} />
         <Stack.Screen name="chat/[bookingId]" options={{ title: 'Chat' }} />
       </Stack.Protected>

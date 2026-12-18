@@ -63,7 +63,7 @@ export function TicketActions({ ticketId, assignedToSomeone }: { ticketId: strin
   );
 }
 
-export function ArticleForm({ article, prefillQuestion }: { article?: KbArticle; prefillQuestion?: string }) {
+export function ArticleForm({ article }: { article?: KbArticle }) {
   const [state, action, pending] = useActionState<FormState, FormData>(
     saveArticleAction.bind(null, article?.id ?? null),
     {},
@@ -92,7 +92,7 @@ export function ArticleForm({ article, prefillQuestion }: { article?: KbArticle;
             id={`${key}-question`}
             name="question"
             maxLength={200}
-            defaultValue={article?.question ?? prefillQuestion ?? ""}
+            defaultValue={article?.question ?? ""}
             className={input}
           />
         </div>
@@ -109,25 +109,12 @@ export function ArticleForm({ article, prefillQuestion }: { article?: KbArticle;
           defaultValue={article?.answer ?? ""}
           className={input}
         />
-        <p className="text-xs text-ink-subtle">The assistant may only say what is written here, so state prices and rules exactly.</p>
-      </div>
-      <div className="space-y-1">
-        <label htmlFor={`${key}-keywords`} className="block text-sm font-medium">
-          Extra words to match <span className="font-normal text-ink-subtle">(optional)</span>
-        </label>
-        <input
-          id={`${key}-keywords`}
-          name="keywords"
-          maxLength={500}
-          defaultValue={article?.keywords ?? ""}
-          placeholder="Synonyms, Tamil words, common misspellings"
-          className={input}
-        />
+        <p className="text-xs text-ink-subtle">Users read this as the answer, so state prices and rules exactly.</p>
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="active" defaultChecked={article?.active ?? true} className="accent-[var(--accent)]" />
-          Active (the assistant uses it)
+          Active (shown to users)
         </label>
         <button
           disabled={pending}

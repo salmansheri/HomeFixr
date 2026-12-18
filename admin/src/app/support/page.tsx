@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { getSupportMetrics, listTickets } from "@/lib/api";
+import { listTickets } from "@/lib/api";
 import { formatDateTime, formatPhone } from "@/lib/format";
 
 import { CategoryText, SOURCE_LABEL, TICKET_FILTERS, TicketBadge } from "./labels";
@@ -15,55 +15,13 @@ export default function SupportPage({ searchParams }: PageProps<"/support">) {
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="text-2xl font-semibold">Support</h1>
         <Link href="/support/knowledge" className="text-sm font-medium underline underline-offset-4">
-          Knowledge base and unanswered questions
+          Knowledge base
         </Link>
       </div>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
-        <Metrics />
-      </Suspense>
       <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
         <Inbox searchParams={searchParams} />
       </Suspense>
     </div>
-  );
-}
-
-function pct(part: number, whole: number) {
-  return whole === 0 ? "–" : `${Math.round((part / whole) * 100)}%`;
-}
-
-async function Metrics() {
-  const m = await getSupportMetrics(30);
-  const figures: [string, string, string?][] = [
-    ["Open tickets", String(m.openTickets)],
-    ["Conversations", String(m.conversations)],
-    ["Answered by the assistant", pct(m.answered, m.botReplies), `${m.answered} of ${m.botReplies} replies`],
-    ["Handed to the team", String(m.escalations)],
-    ["Rated helpful", pct(m.helpful, m.helpful + m.notHelpful), `${m.helpful + m.notHelpful} ratings`],
-    [
-      "Model",
-      m.avgModelLatencyMs == null ? "–" : `${(m.avgModelLatencyMs / 1000).toFixed(1)} s`,
-      `${m.modelTokens.toLocaleString("en-IN")} tokens · ${m.cachedReplies} from cache`,
-    ],
-  ];
-  return (
-    <section className="rounded-xl border border-line bg-surface p-5" aria-labelledby="metrics-heading">
-      <h2 id="metrics-heading" className="mb-4 font-semibold">
-        Last 30 days
-      </h2>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:grid-cols-3 lg:grid-cols-6">
-        {figures.map(([label, value, hint]) => (
-          <div key={label}>
-            <dt className="text-ink-subtle">{label}</dt>
-            <dd className="mt-0.5 text-lg font-semibold tabular-nums">{value}</dd>
-            {hint ? <dd className="text-xs text-ink-subtle tabular-nums">{hint}</dd> : null}
-          </div>
-        ))}
-      </dl>
-      <p className="mt-4 text-xs text-ink-subtle">
-        The assistant runs on a local model, so it costs nothing per message; tokens show how hard it’s working.
-      </p>
-    </section>
   );
 }
 

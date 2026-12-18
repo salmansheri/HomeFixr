@@ -11,7 +11,7 @@ import { ErrorState, LoadingState } from '@/components/ui/state-views';
 import { MinTouchTarget, Spacing } from '@/constants/theme';
 import { useFaqs, useMyTickets, type Faq, type Ticket } from '@/features/support/hooks';
 import { useTheme } from '@/hooks/use-theme';
-import { useSession } from '@/lib/auth/session-store';
+import { useSession } from '@/lib/auth/use-session';
 import { useT } from '@/lib/i18n';
 
 const CATEGORY: Record<Ticket['category'], string> = {
@@ -36,10 +36,7 @@ export default function SupportScreen() {
     <Screen>
       <View style={styles.actions}>
         {signedIn ? (
-          <>
-            <Button title={t('askAssistant')} size="lg" onPress={() => router.push('/support/chat')} />
-            <Button title={t('reportProblem')} variant="secondary" onPress={() => router.push('/support/report')} />
-          </>
+          <Button title={t('reportProblem')} size="lg" onPress={() => router.push('/support/report')} />
         ) : null}
         <Pressable
           onPress={() => Linking.openURL('tel:112')}

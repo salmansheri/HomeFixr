@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 
-import { ApiError, assignTicket, type KbTopic, markUnansweredHandled, resolveTicket, saveKbArticle } from "@/lib/api";
+import { ApiError, assignTicket, type KbTopic, resolveTicket, saveKbArticle } from "@/lib/api";
 
 export type FormState = { error?: string; done?: boolean };
 
@@ -45,7 +45,6 @@ export async function saveArticleAction(id: number | null, _s: FormState, form: 
       topic: String(form.get("topic")) as KbTopic,
       question,
       answer,
-      keywords: String(form.get("keywords") ?? "").trim(),
       active: form.get("active") === "on",
     });
   } catch (err) {
@@ -53,9 +52,4 @@ export async function saveArticleAction(id: number | null, _s: FormState, form: 
   }
   refresh();
   return { done: true };
-}
-
-export async function handledAction(id: number) {
-  await markUnansweredHandled(id);
-  refresh();
 }

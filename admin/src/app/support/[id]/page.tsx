@@ -86,29 +86,6 @@ async function TicketDetail({ params }: { params: PageProps<"/support/[id]">["pa
             </dl>
           </section>
 
-          {t.transcript.length > 0 ? (
-            <section className="space-y-3 rounded-xl border border-line bg-surface p-5">
-              <h2 className="font-semibold">Chat with the assistant</h2>
-              <ol className="space-y-3 text-sm">
-                {t.transcript.map((m) => (
-                  <li key={m.id} className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-3">
-                    <span className="text-ink-subtle">
-                      {m.role === "USER" ? "User" : "Assistant"}
-                      <span className="block text-xs tabular-nums">{formatDateTime(m.createdAt)}</span>
-                    </span>
-                    <span className={m.role === "USER" ? "font-medium" : "text-ink-muted"}>
-                      {m.content}
-                      {m.feedback != null ? (
-                        <span className="ml-2 text-xs text-ink-subtle">
-                          ({m.feedback > 0 ? "rated helpful" : "rated not helpful"})
-                        </span>
-                      ) : null}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          ) : null}
         </div>
 
         <div>

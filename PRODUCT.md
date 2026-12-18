@@ -29,7 +29,7 @@ HomeFixr is a home-services marketplace: a customer picks a service, and verifie
 - Login is by phone number with a one-time code (OTP). Customers save addresses using a map pin (Google Maps).
 - Workers toggle their availability and get incoming job requests with an accept/reject countdown, then move the job through ON_THE_WAY → IN_PROGRESS → COMPLETED. They depend on push notifications and must cope with weak connectivity.
 - Payment is by UPI, card (Razorpay) or cash on completion, followed by a rating and review.
-- There is in-app support with an AI chatbot (Tamil and English) that hands off to a human.
+- There is in-app support: FAQs, "Report a problem" and SOS, handled by the HomeFixr team. (The AI chatbot was dropped from the MVP.)
 
 ## Capabilities and Constraints
 
@@ -44,7 +44,7 @@ HomeFixr is a home-services marketplace: a customer picks a service, and verifie
 ## Brand Commitments
 
 - Name: **HomeFixr**. Current tagline in the app: "Home repairs, sorted."
-- Languages: Tamil and English, with the chatbot replying in the user's language.
+- Languages: Tamil and English.
 - No logo, palette or domain yet (brand is a parallel track for weeks 1–2).
 
 ## Evidence on Hand

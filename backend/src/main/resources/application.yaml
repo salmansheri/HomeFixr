@@ -28,7 +28,7 @@ spring:
     compose:
       lifecycle-management: start-only
       readiness:
-        timeout: 5m # grafana-lgtm is slow on its first start
+        timeout: 5m
 
 server:
   port: ${PORT:8090}
@@ -46,6 +46,8 @@ management:
         enabled: true
       show-details: never
   tracing:
+    export:
+      enabled: false # no local collector (Grafana removed from compose.yaml)
     sampling:
       probability: 1.0
   opentelemetry:
@@ -56,6 +58,7 @@ management:
   otlp:
     metrics:
       export:
+        enabled: false
         url: http://localhost:4318/v1/metrics
 
 springdoc:
@@ -109,15 +112,6 @@ homefixr:
       key-id: ${HOMEFIXR_RAZORPAY_KEY_ID:}
       key-secret: ${HOMEFIXR_RAZORPAY_KEY_SECRET:}
       webhook-secret: ${HOMEFIXR_RAZORPAY_WEBHOOK_SECRET:}
-  ai:
-    # Support chatbot model (Milestone 5): Ollama from compose.yaml. Pull the model once with
-    # `docker compose exec ollama ollama pull qwen2.5:1.5b`. Swap the model with HOMEFIXR_AI_MODEL.
-    base-url: ${HOMEFIXR_AI_BASE_URL:http://localhost:11434}
-    model: ${HOMEFIXR_AI_MODEL:qwen2.5:1.5b}
-    timeout: 60s # CPU-only inference is slow
-    max-output-tokens: 200
-    hourly-messages-per-user: 30
-    daily-model-calls: 2000 # all users together; past it the app shows FAQs
   files:
     # Local-disk uploads (Milestone 1 decision); replace with object storage before deploying.
     local-dir: ${HOMEFIXR_FILES_LOCAL_DIR:./data/uploads}

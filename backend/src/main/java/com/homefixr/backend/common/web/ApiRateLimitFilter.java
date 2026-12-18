@@ -16,7 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 /**
  * A ceiling on API calls per minute: per user when signed in, per client IP otherwise. Generous on
  * purpose (the app polls while the WebSocket is down); it stops runaway clients and scraping, not
- * normal use. OTP and chatbot have their own tighter limits.
+ * normal use. OTP has its own tighter limits.
  * shortcut: fixed one-minute window in Redis, so a burst can straddle two windows; use a sliding window if that matters.
  */
 @Component

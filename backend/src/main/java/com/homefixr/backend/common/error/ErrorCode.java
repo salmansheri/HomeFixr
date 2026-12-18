@@ -27,8 +27,6 @@ public enum ErrorCode {
     UNSUPPORTED_FILE_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE),
     /** Razorpay refused or didn't answer; safe to retry. */
     PAYMENT_GATEWAY_ERROR(HttpStatus.BAD_GATEWAY),
-    /** The support chatbot's model is down or over its daily budget; show the FAQs instead. */
-    AI_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final HttpStatus status;

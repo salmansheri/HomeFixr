@@ -7,8 +7,6 @@ import com.homefixr.backend.support.SupportTypes.TicketStatus;
 import com.homefixr.backend.support.SupportViews.AdminTicketSummary;
 import com.homefixr.backend.support.SupportViews.AdminTicketView;
 import com.homefixr.backend.support.SupportViews.KbArticleView;
-import com.homefixr.backend.support.SupportViews.SupportMetricsView;
-import com.homefixr.backend.support.SupportViews.UnansweredQuestionSummary;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -42,7 +40,7 @@ public class AdminSupportController {
     record ResolveRequest(@NotBlank @Size(min = 5, max = 2000) String resolution) {}
 
     record ArticleRequest(@NotNull KbTopic topic, @NotBlank @Size(max = 200) String question,
-                          @NotBlank @Size(max = 2000) String answer, @Size(max = 500) String keywords, boolean active) {}
+                          @NotBlank @Size(max = 2000) String answer, boolean active) {}
 
     private final SupportService support;
 
@@ -58,7 +56,7 @@ public class AdminSupportController {
         return support.adminTickets(status == null ? Set.of() : status, page, size);
     }
 
-    @Operation(summary = "A ticket", description = "With the chatbot transcript when the bot handed it off.")
+    @Operation(summary = "A ticket")
     @GetMapping("/tickets/{id}")
     public AdminTicketView ticket(@PathVariable UUID id) {
         return support.adminTicket(id);
@@ -76,7 +74,7 @@ public class AdminSupportController {
         return support.resolve(adminId, id, req.resolution());
     }
 
-    @Operation(summary = "Knowledge base", description = "All articles, inactive ones included. The chatbot uses active ones only.")
+    @Operation(summary = "Knowledge base", description = "All articles, inactive ones included. Users see active ones as FAQs.")
     @GetMapping("/kb")
     public List<KbArticleView> articles() {
         return support.kbArticles();
@@ -85,31 +83,13 @@ public class AdminSupportController {
     @PostMapping("/kb")
     @ResponseStatus(HttpStatus.CREATED)
     public KbArticleView create(@AuthenticationPrincipal UUID adminId, @Valid @RequestBody ArticleRequest req) {
-        return support.createArticle(adminId, req.topic(), req.question(), req.answer(), req.keywords(), req.active());
+        return support.createArticle(adminId, req.topic(), req.question(), req.answer(), req.active());
     }
 
     @PutMapping("/kb/{id}")
     public KbArticleView update(@AuthenticationPrincipal UUID adminId, @PathVariable long id,
                                 @Valid @RequestBody ArticleRequest req) {
-        return support.updateArticle(adminId, id, req.topic(), req.question(), req.answer(), req.keywords(), req.active());
+        return support.updateArticle(adminId, id, req.topic(), req.question(), req.answer(), req.active());
     }
 
-    @Operation(summary = "Questions the assistant couldn't answer", description = "Open ones, newest first.")
-    @GetMapping("/unanswered")
-    public PageResponse<UnansweredQuestionSummary> unanswered(@RequestParam(defaultValue = "0") @Min(0) int page,
-                                                              @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        return support.unansweredQuestions(page, size);
-    }
-
-    @PostMapping("/unanswered/{id}/handled")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void handled(@PathVariable long id) {
-        support.markHandled(id);
-    }
-
-    @Operation(summary = "Chatbot numbers", description = "Over the last `days` days (default 30).")
-    @GetMapping("/metrics")
-    public SupportMetricsView metrics(@RequestParam(defaultValue = "30") @Min(1) @Max(365) int days) {
-        return support.metrics(days);
-    }
 }

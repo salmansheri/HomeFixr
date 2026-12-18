@@ -15,7 +15,6 @@ export const CATEGORY_LABEL: Record<TicketCategory, string> = {
 };
 
 export const SOURCE_LABEL: Record<TicketSource, string> = {
-  CHATBOT: "From the assistant",
   REPORT: "Reported in the app",
   SOS: "SOS",
 };

@@ -385,15 +385,8 @@ export function recordPayout(
 
 export type TicketStatus = "OPEN" | "ASSIGNED" | "RESOLVED";
 export type TicketCategory = "COMPLAINT" | "DISPUTE" | "SAFETY" | "OTHER";
-export type TicketSource = "CHATBOT" | "REPORT" | "SOS";
+export type TicketSource = "REPORT" | "SOS";
 export type KbTopic = "BOOKING" | "CANCELLATION" | "PAYMENT" | "REFUND" | "PRICING" | "ACCOUNT" | "SAFETY" | "WORKER";
-export type ChatMessage = {
-  id: number;
-  role: "USER" | "BOT";
-  content: string;
-  createdAt: string;
-  feedback: number | null;
-};
 export type AdminTicketSummary = {
   id: string;
   number: number;
@@ -413,38 +406,16 @@ export type AdminTicket = Omit<AdminTicketSummary, "assigneeName"> & {
   bookingId: string | null;
   resolution: string | null;
   resolvedAt: string | null;
-  transcript: ChatMessage[];
 };
 export type KbArticle = {
   id: number;
   topic: KbTopic;
   question: string;
   answer: string;
-  keywords: string;
   active: boolean;
   updatedAt: string;
 };
 export type KbArticleInput = Omit<KbArticle, "id" | "updatedAt">;
-export type UnansweredQuestion = {
-  id: number;
-  conversationId: string;
-  question: string;
-  language: "en" | "ta";
-  createdAt: string;
-};
-export type SupportMetrics = {
-  days: number;
-  conversations: number;
-  botReplies: number;
-  answered: number;
-  escalations: number;
-  helpful: number;
-  notHelpful: number;
-  cachedReplies: number;
-  avgModelLatencyMs: number | null;
-  modelTokens: number;
-  openTickets: number;
-};
 
 export function listTickets(statuses: TicketStatus[], page = 0) {
   const q = new URLSearchParams({ page: String(page), size: "20" });
@@ -467,10 +438,6 @@ export function resolveTicket(id: string, resolution: string) {
   });
 }
 
-export function getSupportMetrics(days = 30) {
-  return adminFetch<SupportMetrics>(`/api/v1/admin/support/metrics?days=${days}`);
-}
-
 export function listKbArticles() {
   return adminFetch<KbArticle[]>("/api/v1/admin/support/kb");
 }
@@ -480,14 +447,6 @@ export function saveKbArticle(id: number | null, input: KbArticleInput) {
     method: id == null ? "POST" : "PUT",
     body: JSON.stringify(input),
   });
-}
-
-export function listUnanswered(page = 0) {
-  return adminFetch<Page<UnansweredQuestion>>(`/api/v1/admin/support/unanswered?page=${page}&size=20`);
-}
-
-export function markUnansweredHandled(id: number) {
-  return adminFetch<void>(`/api/v1/admin/support/unanswered/${id}/handled`, { method: "POST" });
 }
 
 // --- Dashboard (Milestone 5) ---

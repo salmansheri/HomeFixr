@@ -21,10 +21,6 @@ const SECTIONS: { title: string; body: string }[] = [
     body: 'To sign you in, to find a worker near your address, to let you and the worker reach each other in the app, to take payments and issue refunds, and to handle complaints and safety reports. Workers see only your area until they accept a job, then your address. Your phone number is not shown to them.',
   },
   {
-    title: 'The assistant',
-    body: 'The support assistant reads your questions and, to answer them, your own bookings and payments. It runs on HomeFixr’s own servers. Conversations are kept so the support team can take over when you ask for a person.',
-  },
-  {
     title: 'Payments',
     body: 'Online payments go through Razorpay. HomeFixr never sees or stores your card or UPI details.',
   },

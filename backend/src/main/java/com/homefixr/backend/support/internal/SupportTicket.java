@@ -34,9 +34,6 @@ public class SupportTicket {
     @Column(name = "booking_id", updatable = false)
     private UUID bookingId;
 
-    @Column(name = "conversation_id", updatable = false)
-    private UUID conversationId;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10, updatable = false)
     private TicketCategory category;
@@ -69,11 +66,10 @@ public class SupportTicket {
 
     protected SupportTicket() {}
 
-    public SupportTicket(UUID userId, UUID bookingId, UUID conversationId, TicketCategory category, TicketSource source,
+    public SupportTicket(UUID userId, UUID bookingId, TicketCategory category, TicketSource source,
                          String description) {
         this.userId = userId;
         this.bookingId = bookingId;
-        this.conversationId = conversationId;
         this.category = category;
         this.source = source;
         this.status = TicketStatus.OPEN;
@@ -109,7 +105,6 @@ public class SupportTicket {
     public Long getNumber() { return number; }
     public UUID getUserId() { return userId; }
     public UUID getBookingId() { return bookingId; }
-    public UUID getConversationId() { return conversationId; }
     public TicketCategory getCategory() { return category; }
     public TicketSource getSource() { return source; }
     public TicketStatus getStatus() { return status; }

@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
-/** A knowledge-base entry: the only facts the chatbot may state, besides the user's own data. */
+/** A knowledge-base entry, shown to users as an FAQ. */
 @Entity
 @Table(name = "kb_articles")
 public class KbArticle {
@@ -31,9 +31,6 @@ public class KbArticle {
     @Column(nullable = false, length = 2000)
     private String answer;
 
-    @Column(nullable = false, length = 500)
-    private String keywords;
-
     @Column(nullable = false)
     private boolean active;
 
@@ -45,15 +42,14 @@ public class KbArticle {
 
     protected KbArticle() {}
 
-    public KbArticle(KbTopic topic, String question, String answer, String keywords, boolean active, UUID by) {
-        update(topic, question, answer, keywords, active, by);
+    public KbArticle(KbTopic topic, String question, String answer, boolean active, UUID by) {
+        update(topic, question, answer, active, by);
     }
 
-    public void update(KbTopic topic, String question, String answer, String keywords, boolean active, UUID by) {
+    public void update(KbTopic topic, String question, String answer, boolean active, UUID by) {
         this.topic = topic;
         this.question = question;
         this.answer = answer;
-        this.keywords = keywords == null ? "" : keywords;
         this.active = active;
         this.updatedBy = by;
         this.updatedAt = Instant.now();
@@ -63,7 +59,6 @@ public class KbArticle {
     public KbTopic getTopic() { return topic; }
     public String getQuestion() { return question; }
     public String getAnswer() { return answer; }
-    public String getKeywords() { return keywords; }
     public boolean isActive() { return active; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

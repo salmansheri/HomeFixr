@@ -34,7 +34,7 @@ export function Field({
 }
 
 export const inputClass =
-  "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 aria-invalid:border-danger";
+  "field";
 
 export function ActiveToggle({ defaultChecked, label, hint }: { defaultChecked: boolean; label: string; hint: string }) {
   return (

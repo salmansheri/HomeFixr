@@ -20,7 +20,7 @@ export function ReviewPanel({ workerId, canApprove, canReject }: { workerId: str
   const busy = approving || rejecting;
 
   return (
-    <section className="space-y-5 rounded-xl border border-line bg-surface p-5" aria-labelledby="review-heading">
+    <section className="space-y-5 card p-5" aria-labelledby="review-heading">
       <h2 id="review-heading" className="font-semibold">
         Review
       </h2>
@@ -32,7 +32,7 @@ export function ReviewPanel({ workerId, canApprove, canReject }: { workerId: str
           </p>
           <button
             disabled={busy}
-            className="rounded-lg bg-success-solid px-4 py-2 font-medium text-white hover:bg-success-solid-hover disabled:opacity-50">
+            className="btn bg-success-solid text-white hover:bg-success-solid-hover">
             {approving ? "Approving…" : "Approve worker"}
           </button>
           {approveState.error ? (
@@ -68,11 +68,11 @@ export function ReviewPanel({ workerId, canApprove, canReject }: { workerId: str
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             aria-invalid={!!rejectState.error}
-            className="w-full rounded-lg border border-line-strong px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 aria-invalid:border-danger"
+            className="field"
           />
           <button
             disabled={busy}
-            className="rounded-lg border border-danger px-4 py-2 font-medium text-danger hover:bg-danger-hover-bg disabled:opacity-50">
+            className="btn btn-danger">
             {rejecting ? "Rejecting…" : "Reject"}
           </button>
           {rejectState.error ? (

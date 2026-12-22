@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { listBookings } from "@/lib/api";
 import { formatDateTime, formatPhone } from "@/lib/format";
 
+import { EmptyState, FilterTabs, Loading, Pagination } from "../ui";
 import { LiveRefresh } from "../live-refresh";
 import { BookingBadge, FILTERS, whenLabel } from "./status";
 
@@ -14,8 +15,8 @@ export default function BookingsPage({ searchParams }: PageProps<"/bookings">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <LiveRefresh />
-      <h1 className="text-2xl font-semibold">Bookings</h1>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <h1 className="text-2xl font-semibold tracking-tight">Bookings</h1>
+      <Suspense fallback={<Loading />}>
         <BookingList searchParams={searchParams} />
       </Suspense>
     </div>
@@ -30,33 +31,23 @@ async function BookingList({ searchParams }: { searchParams: PageProps<"/booking
 
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap gap-1 border-b border-line" aria-label="Filter by status">
-        {FILTERS.map((f) => (
-          <Link
-            key={f.value}
-            href={`/bookings?filter=${f.value}`}
-            aria-current={f.value === filter.value ? "page" : undefined}
-            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-ink-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:font-medium aria-[current=page]:text-ink">
-            {f.label}
-          </Link>
-        ))}
-      </nav>
+      <FilterTabs tabs={FILTERS.map((f) => ({ ...f, href: `/bookings?filter=${f.value}` }))} current={filter.value} />
 
       {data.items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center text-ink-subtle">
+        <EmptyState>
           {filter.value === "open" ? "No open bookings right now." : "No bookings here."}
-        </p>
+        </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="overflow-x-auto card">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-ink-subtle">
+            <thead className="border-b border-line bg-surface-muted text-xs text-ink-subtle">
               <tr>
-                <th className="px-4 py-3 font-medium">Service</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Customer</th>
-                <th className="px-4 py-3 font-medium">Worker</th>
-                <th className="px-4 py-3 font-medium">When</th>
-                <th className="px-4 py-3 font-medium">Booked</th>
+                <th className="px-4 py-2.5 font-medium">Service</th>
+                <th className="px-4 py-2.5 font-medium">Status</th>
+                <th className="px-4 py-2.5 font-medium">Customer</th>
+                <th className="px-4 py-2.5 font-medium">Worker</th>
+                <th className="px-4 py-2.5 font-medium">When</th>
+                <th className="px-4 py-2.5 font-medium">Booked</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line-subtle">
@@ -87,25 +78,7 @@ async function BookingList({ searchParams }: { searchParams: PageProps<"/booking
         </div>
       )}
 
-      {data.totalPages > 1 ? (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-ink-subtle">
-            Page {data.page + 1} of {data.totalPages} · {data.totalItems} bookings
-          </span>
-          <div className="flex gap-3">
-            {data.page > 0 ? (
-              <Link href={`/bookings?filter=${filter.value}&page=${data.page - 1}`} className="font-medium underline">
-                Previous
-              </Link>
-            ) : null}
-            {data.page + 1 < data.totalPages ? (
-              <Link href={`/bookings?filter=${filter.value}&page=${data.page + 1}`} className="font-medium underline">
-                Next
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <Pagination data={data} noun="bookings" href={(p) => `/bookings?filter=${filter.value}&page=${p}`} />
     </div>
   );
 }

@@ -5,25 +5,27 @@ import { Suspense } from "react";
 import { listCategories, listServices, type AdminCategory, type AdminService } from "@/lib/api";
 import { formatInr } from "@/lib/format";
 
+import { Badge, EmptyState, Loading } from "../ui";
+
 export const metadata: Metadata = { title: "Catalog · HomeFixr Admin" };
 
 export default function CatalogPage() {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold">Catalog</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Catalog</h1>
           <p className="text-sm text-ink-muted">
             Categories and services customers can book, with their base prices.
           </p>
         </div>
         <Link
           href="/catalog/categories/new"
-          className="rounded-lg border border-line-strong bg-surface px-4 py-2 text-sm font-medium hover:border-accent">
+          className="btn btn-secondary">
           Add category
         </Link>
       </div>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         <Catalog />
       </Suspense>
     </div>
@@ -34,9 +36,9 @@ async function Catalog() {
   const [categories, services] = await Promise.all([listCategories(), listServices()]);
   if (categories.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center text-ink-subtle">
+      <EmptyState>
         No categories yet. Add one to start building the catalog.
-      </p>
+      </EmptyState>
     );
   }
   return (
@@ -51,7 +53,7 @@ async function Catalog() {
 function CategorySection({ category, services }: { category: AdminCategory; services: AdminService[] }) {
   const headingId = `category-${category.id}`;
   return (
-    <section aria-labelledby={headingId} className="overflow-hidden rounded-xl border border-line bg-surface">
+    <section aria-labelledby={headingId} className="overflow-hidden card">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-5 py-4">
         <h2 id={headingId} className="text-lg font-semibold">
           {category.name}
@@ -68,7 +70,7 @@ function CategorySection({ category, services }: { category: AdminCategory; serv
           </Link>
           <Link
             href={`/catalog/services/new?categoryId=${category.id}`}
-            className="rounded-lg bg-accent px-3 py-1.5 font-medium text-accent-ink hover:bg-accent-hover">
+            className="btn btn-primary">
             Add service
           </Link>
         </div>
@@ -88,7 +90,7 @@ function CategorySection({ category, services }: { category: AdminCategory; serv
               <col className="w-28" />
               <col className="w-24" />
             </colgroup>
-            <thead className="text-ink-subtle">
+            <thead className="text-xs text-ink-subtle">
               <tr className="border-b border-line-subtle">
                 <th className="px-5 py-2.5 font-medium">Service</th>
                 <th className="px-5 py-2.5 text-right font-medium">Base price</th>
@@ -123,13 +125,5 @@ function CategorySection({ category, services }: { category: AdminCategory; serv
 }
 
 function Visibility({ active }: { active: boolean }) {
-  return active ? (
-    <span className="inline-flex rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success-soft-ink ring-1 ring-success-soft-line ring-inset">
-      Visible
-    </span>
-  ) : (
-    <span className="inline-flex rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-ink-muted ring-1 ring-line-strong ring-inset">
-      Hidden
-    </span>
-  );
+  return <Badge tone={active ? "success" : "neutral"}>{active ? "Visible" : "Hidden"}</Badge>;
 }

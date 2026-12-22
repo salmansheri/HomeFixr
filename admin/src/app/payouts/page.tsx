@@ -5,19 +5,21 @@ import { Suspense } from "react";
 import { listWorkerBalances } from "@/lib/api";
 import { formatDateTime, formatInr, formatPhone } from "@/lib/format";
 
+import { EmptyState, Loading, Pagination } from "../ui";
+
 export const metadata: Metadata = { title: "Payouts · HomeFixr Admin" };
 
 export default function PayoutsPage({ searchParams }: PageProps<"/payouts">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Payouts</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Payouts</h1>
         <p className="text-sm text-ink-muted">
           What HomeFixr owes each worker from online payments, less commission they owe on cash jobs. Pay workers
           outside the app, then record it on their page.
         </p>
       </header>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         <Balances searchParams={searchParams} />
       </Suspense>
     </div>
@@ -31,20 +33,20 @@ async function Balances({ searchParams }: { searchParams: PageProps<"/payouts">[
 
   if (data.items.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center text-ink-subtle">
+      <EmptyState>
         No worker has been paid for a job yet.
-      </p>
+      </EmptyState>
     );
   }
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+      <div className="overflow-x-auto card">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-line text-ink-subtle">
+          <thead className="border-b border-line bg-surface-muted text-xs text-ink-subtle">
             <tr>
-              <th className="px-4 py-3 font-medium">Worker</th>
-              <th className="px-4 py-3 text-right font-medium">Balance</th>
-              <th className="px-4 py-3 font-medium">Last payout</th>
+              <th className="px-4 py-2.5 font-medium">Worker</th>
+              <th className="px-4 py-2.5 text-right font-medium">Balance</th>
+              <th className="px-4 py-2.5 font-medium">Last payout</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line-subtle">
@@ -67,25 +69,7 @@ async function Balances({ searchParams }: { searchParams: PageProps<"/payouts">[
           </tbody>
         </table>
       </div>
-      {data.totalPages > 1 ? (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-ink-subtle">
-            Page {data.page + 1} of {data.totalPages} · {data.totalItems} workers
-          </span>
-          <div className="flex gap-3">
-            {data.page > 0 ? (
-              <Link href={`/payouts?page=${data.page - 1}`} className="font-medium underline">
-                Previous
-              </Link>
-            ) : null}
-            {data.page + 1 < data.totalPages ? (
-              <Link href={`/payouts?page=${data.page + 1}`} className="font-medium underline">
-                Next
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <Pagination data={data} noun="workers" href={(p) => `/payouts?page=${p}`} />
     </div>
   );
 }

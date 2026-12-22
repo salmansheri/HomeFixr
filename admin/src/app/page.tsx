@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { API_URL, getDashboard, getSystemHealth } from "@/lib/api";
 import { formatInr } from "@/lib/format";
 
+import { Loading } from "./ui";
+import { DayChart, DayTable } from "./day-chart";
 import { LiveRefresh } from "./live-refresh";
 
 export default function DashboardPage() {
@@ -11,41 +13,34 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <LiveRefresh />
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
         <Suspense fallback={<span className="text-sm text-ink-subtle">Checking the backend…</span>}>
           <ServerStatus />
         </Suspense>
       </div>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         <Overview />
       </Suspense>
     </div>
   );
 }
 
-type Figure = { label: string; value: string; hint?: string; href?: string; urgent?: boolean };
+type Figure = { label: string; value: string; hint?: string; href?: string; tone?: "warning" | "danger" };
 
 async function Overview() {
   const d = await getDashboard();
-  const groups: { title: string; figures: Figure[] }[] = [
+  const bookings: Figure[] = [
+    { label: "Booked today", value: String(d.bookingsToday) },
+    { label: "Open now", value: String(d.openBookings), href: "/bookings?filter=open" },
     {
-      title: "Bookings",
-      figures: [
-        { label: "Booked today", value: String(d.bookingsToday) },
-        { label: "Open now", value: String(d.openBookings), href: "/bookings?filter=open" },
-        {
-          label: "Finding a worker",
-          value: String(d.findingWorker),
-          href: "/bookings?filter=requested",
-          urgent: d.findingWorker > 0,
-        },
-        {
-          label: "Last 7 days",
-          value: `${d.completedLast7Days} done`,
-          hint: `${d.cancelledLast7Days} cancelled`,
-        },
-      ],
+      label: "Finding a worker",
+      value: String(d.findingWorker),
+      href: "/bookings?filter=requested",
+      tone: d.findingWorker > 0 ? "warning" : undefined,
     },
+    { label: "Last 7 days", value: `${d.completedLast7Days} done`, hint: `${d.cancelledLast7Days} cancelled` },
+  ];
+  const groups: { title: string; figures: Figure[] }[] = [
     {
       title: "Money, last 30 days",
       figures: [
@@ -61,7 +56,7 @@ async function Overview() {
           label: "Waiting for review",
           value: String(d.workersAwaitingReview),
           href: "/workers",
-          urgent: d.workersAwaitingReview > 0,
+          tone: d.workersAwaitingReview > 0 ? "warning" : undefined,
         },
         { label: "Customers", value: String(d.customers) },
       ],
@@ -74,7 +69,7 @@ async function Overview() {
           label: "Safety, open",
           value: String(d.openSafetyTickets),
           href: "/support",
-          urgent: d.openSafetyTickets > 0,
+          tone: d.openSafetyTickets > 0 ? "danger" : undefined,
         },
       ],
     },
@@ -93,65 +88,63 @@ async function Overview() {
         </p>
       ) : null}
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {groups.map((g) => (
-          <section key={g.title} className="rounded-xl border border-line bg-surface p-5">
-            <h2 className="mb-4 font-semibold">{g.title}</h2>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-              {g.figures.map((f) => (
-                <div key={f.label}>
-                  <dt className="text-ink-subtle">{f.label}</dt>
-                  <dd className={`mt-0.5 text-2xl font-semibold tabular-nums ${f.urgent ? "text-danger" : ""}`}>
-                    {f.href ? (
-                      <Link href={f.href} className="underline-offset-4 hover:underline">
-                        {f.value}
-                      </Link>
-                    ) : (
-                      f.value
-                    )}
-                  </dd>
-                  {f.hint ? <dd className="text-xs text-ink-subtle tabular-nums">{f.hint}</dd> : null}
-                </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-      </div>
-
-      <section className="rounded-xl border border-line bg-surface p-5" aria-labelledby="days-heading">
-        <h2 id="days-heading" className="mb-3 font-semibold">
-          Last 14 days
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-ink-subtle">
-              <tr>
-                <th className="py-2 pr-4 font-medium">Day</th>
-                <th className="py-2 pr-4 text-right font-medium">Booked</th>
-                <th className="py-2 pr-4 text-right font-medium">Completed</th>
-                <th className="py-2 text-right font-medium">Collected</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line-subtle">
-              {d.last14Days.toReversed().map((day) => (
-                <tr key={day.date}>
-                  <td className="py-2 pr-4 whitespace-nowrap">
-                    {new Date(`${day.date}T00:00:00`).toLocaleDateString("en-IN", {
-                      weekday: "short",
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </td>
-                  <td className="py-2 pr-4 text-right tabular-nums">{day.booked}</td>
-                  <td className="py-2 pr-4 text-right tabular-nums">{day.completed}</td>
-                  <td className="py-2 text-right tabular-nums">{formatInr(day.collected)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <section aria-label="Bookings" className="card overflow-hidden">
+        {/* The 1px gaps show the line colour, so the dividers hold at two and four columns. */}
+        <dl className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+          {bookings.map((f) => (
+            <div key={f.label} className="bg-surface p-5">
+              <dt className="text-sm text-ink-muted">{f.label}</dt>
+              <dd className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">
+                <Value figure={f} />
+              </dd>
+              {f.hint ? <dd className="mt-0.5 text-xs text-ink-subtle tabular-nums">{f.hint}</dd> : null}
+            </div>
+          ))}
+        </dl>
       </section>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <section className="card p-5" aria-labelledby="days-heading">
+          <h2 id="days-heading" className="mb-3 font-semibold">
+            Last 14 days
+          </h2>
+          <DayChart days={d.last14Days} />
+          <DayTable days={d.last14Days} />
+        </section>
+
+        <div className="card divide-y divide-line">
+          {groups.map((g) => (
+            <section key={g.title} className="p-5">
+              <h2 className="mb-3 font-semibold">{g.title}</h2>
+              <dl className="space-y-2.5 text-sm">
+                {g.figures.map((f) => (
+                  <div key={f.label} className="flex items-baseline justify-between gap-4">
+                    <dt className="text-ink-muted">
+                      {f.label}
+                      {f.hint ? <span className="block text-xs text-ink-subtle tabular-nums">{f.hint}</span> : null}
+                    </dt>
+                    <dd className="text-base font-semibold tabular-nums">
+                      <Value figure={f} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </div>
+      </div>
     </div>
+  );
+}
+
+function Value({ figure: f }: { figure: Figure }) {
+  const tone = f.tone === "danger" ? "text-danger" : f.tone === "warning" ? "text-warning-soft-ink" : f.href ? "text-link" : "";
+  return f.href ? (
+    <Link href={f.href} className={`rounded underline-offset-4 hover:underline ${tone}`}>
+      {f.value}
+    </Link>
+  ) : (
+    f.value
   );
 }
 

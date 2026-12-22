@@ -5,9 +5,9 @@ import { useActionState, useEffect, useState } from "react";
 import { type LoginState, loginAction } from "./actions";
 
 const input =
-  "w-full rounded-lg border border-line-strong bg-surface px-3 py-2.5 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 aria-invalid:border-danger";
+  "field py-2.5 text-base";
 const primary =
-  "w-full rounded-lg bg-accent px-4 py-2.5 font-medium text-accent-ink hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50";
+  "btn btn-primary w-full py-2.5 text-base";
 const link = "text-sm font-medium text-ink-muted underline underline-offset-4 hover:text-ink disabled:opacity-50 disabled:no-underline";
 
 export function LoginForm({ next }: { next?: string }) {

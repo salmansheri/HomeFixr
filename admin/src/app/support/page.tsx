@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { listTickets } from "@/lib/api";
 import { formatDateTime, formatPhone } from "@/lib/format";
 
+import { EmptyState, FilterTabs, Loading, Pagination } from "../ui";
 import { CategoryText, SOURCE_LABEL, TICKET_FILTERS, TicketBadge } from "./labels";
 
 export const metadata: Metadata = { title: "Support · HomeFixr Admin" };
@@ -12,13 +13,13 @@ export const metadata: Metadata = { title: "Support · HomeFixr Admin" };
 export default function SupportPage({ searchParams }: PageProps<"/support">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Support</h1>
-        <Link href="/support/knowledge" className="text-sm font-medium underline underline-offset-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">Support</h1>
+        <Link href="/support/knowledge" className="btn btn-secondary">
           Knowledge base
         </Link>
       </div>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         <Inbox searchParams={searchParams} />
       </Suspense>
     </div>
@@ -33,32 +34,22 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/support">["se
 
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap gap-1 border-b border-line" aria-label="Filter by status">
-        {TICKET_FILTERS.map((f) => (
-          <Link
-            key={f.value}
-            href={`/support?filter=${f.value}`}
-            aria-current={f.value === filter.value ? "page" : undefined}
-            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-ink-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:font-medium aria-[current=page]:text-ink">
-            {f.label}
-          </Link>
-        ))}
-      </nav>
+      <FilterTabs tabs={TICKET_FILTERS.map((f) => ({ ...f, href: `/support?filter=${f.value}` }))} current={filter.value} />
 
       {data.items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center text-ink-subtle">
+        <EmptyState>
           {filter.value === "open" ? "Nothing waiting. Every ticket is resolved." : "No tickets here."}
-        </p>
+        </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="overflow-x-auto card">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-ink-subtle">
+            <thead className="border-b border-line bg-surface-muted text-xs text-ink-subtle">
               <tr>
-                <th className="px-4 py-3 font-medium">Ticket</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">From</th>
-                <th className="px-4 py-3 font-medium">Assigned to</th>
-                <th className="px-4 py-3 font-medium">Opened</th>
+                <th className="px-4 py-2.5 font-medium">Ticket</th>
+                <th className="px-4 py-2.5 font-medium">Status</th>
+                <th className="px-4 py-2.5 font-medium">From</th>
+                <th className="px-4 py-2.5 font-medium">Assigned to</th>
+                <th className="px-4 py-2.5 font-medium">Opened</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line-subtle">
@@ -87,25 +78,7 @@ async function Inbox({ searchParams }: { searchParams: PageProps<"/support">["se
         </div>
       )}
 
-      {data.totalPages > 1 ? (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-ink-subtle">
-            Page {data.page + 1} of {data.totalPages} · {data.totalItems} tickets
-          </span>
-          <div className="flex gap-3">
-            {data.page > 0 ? (
-              <Link href={`/support?filter=${filter.value}&page=${data.page - 1}`} className="font-medium underline">
-                Previous
-              </Link>
-            ) : null}
-            {data.page + 1 < data.totalPages ? (
-              <Link href={`/support?filter=${filter.value}&page=${data.page + 1}`} className="font-medium underline">
-                Next
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <Pagination data={data} noun="tickets" href={(p) => `/support?filter=${filter.value}&page=${p}`} />
     </div>
   );
 }

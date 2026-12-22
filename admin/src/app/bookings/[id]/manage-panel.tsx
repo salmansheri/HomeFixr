@@ -30,7 +30,7 @@ export function ManagePanel({
   const others = candidates.filter((c) => c.workerId !== currentWorkerId);
 
   return (
-    <section className="space-y-5 rounded-xl border border-line bg-surface p-5" aria-labelledby="manage-heading">
+    <section className="space-y-5 card p-5" aria-labelledby="manage-heading">
       <h2 id="manage-heading" className="font-semibold">
         Manage
       </h2>
@@ -52,7 +52,7 @@ export function ManagePanel({
                 id="workerId"
                 name="workerId"
                 defaultValue=""
-                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15">
+                className="field">
                 <option value="" disabled>
                   Choose a worker…
                 </option>
@@ -65,7 +65,7 @@ export function ManagePanel({
               </select>
               <button
                 disabled={busy}
-                className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50">
+                className="btn btn-primary">
                 {assigning ? "Saving…" : currentWorkerId ? "Reassign" : "Assign"}
               </button>
             </>
@@ -90,11 +90,11 @@ export function ManagePanel({
           maxLength={300}
           aria-invalid={!!cancelState.error}
           placeholder="E.g. Customer called to cancel"
-          className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 aria-invalid:border-danger"
+          className="field"
         />
         <button
           disabled={busy}
-          className="rounded-lg border border-danger px-4 py-2 font-medium text-danger hover:bg-danger-hover-bg disabled:opacity-50">
+          className="btn btn-danger">
           {cancelling ? "Cancelling…" : "Cancel booking"}
         </button>
         {cancelState.error ? (

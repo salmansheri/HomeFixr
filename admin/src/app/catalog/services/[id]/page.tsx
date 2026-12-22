@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { listCategories, listServices } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 
+import { Loading } from "../../../ui";
 import { deleteServiceAction } from "../../actions";
 import { BackLink } from "../../back-link";
 import { DeleteButton } from "../../delete-button";
@@ -16,7 +17,7 @@ export default function EditServicePage({ params }: PageProps<"/catalog/services
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <BackLink />
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         <Editor params={params} />
       </Suspense>
     </div>
@@ -31,7 +32,7 @@ async function Editor({ params }: { params: PageProps<"/catalog/services/[id]">[
   return (
     <>
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{service.name}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{service.name}</h1>
         <p className="text-sm text-ink-subtle">
           <span className="font-mono">{service.slug}</span> · Last changed {formatDateTime(service.updatedAt)}
         </p>

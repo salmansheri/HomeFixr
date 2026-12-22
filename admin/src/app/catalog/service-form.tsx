@@ -25,7 +25,7 @@ export function ServiceForm({
   const v = state.values;
 
   return (
-    <form key={JSON.stringify(v ?? {})} action={submit} className="space-y-5 rounded-xl border border-line bg-surface p-5" noValidate>
+    <form key={JSON.stringify(v ?? {})} action={submit} className="space-y-5 card p-5" noValidate>
       <Field id="categoryId" label="Category" error={f.categoryId}>
         <select
           id="categoryId"

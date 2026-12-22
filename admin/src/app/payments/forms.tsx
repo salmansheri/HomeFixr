@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { commissionAction, type FormState, payoutAction, refundAction } from "./actions";
 
 const input =
-  "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 aria-invalid:border-danger";
+  "field";
 
 function Feedback({ state, done }: { state: FormState; done: string }) {
   if (state.error) {
@@ -64,7 +64,7 @@ export function RefundForm({ paymentId, refundable, online }: { paymentId: strin
       </div>
       <button
         disabled={pending}
-        className="rounded-lg border border-danger px-4 py-2 font-medium text-danger hover:bg-danger-hover-bg disabled:opacity-50">
+        className="btn btn-danger">
         {pending ? "Refunding…" : "Refund"}
       </button>
       <Feedback state={state} done="Refund recorded." />
@@ -92,7 +92,7 @@ export function CommissionForm({ percent }: { percent: number }) {
         <span className="text-sm text-ink-muted">%</span>
         <button
           disabled={pending}
-          className="ml-auto rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50">
+          className="ml-auto btn btn-primary">
           {pending ? "Saving…" : "Save"}
         </button>
       </div>
@@ -153,7 +153,7 @@ export function PayoutForm({ workerId, balance }: { workerId: string; balance: n
       </div>
       <button
         disabled={pending}
-        className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50">
+        className="btn btn-primary">
         {pending ? "Saving…" : "Record"}
       </button>
       <Feedback state={state} done="Recorded." />

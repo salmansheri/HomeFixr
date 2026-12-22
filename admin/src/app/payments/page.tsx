@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getCommission, getPaymentsOverview, listPayments } from "@/lib/api";
 import { formatDateTime, formatInr } from "@/lib/format";
 
+import { EmptyState, FilterTabs, Loading, Pagination } from "../ui";
 import { LiveRefresh } from "../live-refresh";
 import { CommissionForm } from "./forms";
 import { methodLabel, PAYMENT_FILTERS, PaymentBadge } from "./status";
@@ -15,11 +16,11 @@ export default function PaymentsPage({ searchParams }: PageProps<"/payments">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <LiveRefresh />
-      <h1 className="text-2xl font-semibold">Payments</h1>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <h1 className="text-2xl font-semibold tracking-tight">Payments</h1>
+      <Suspense fallback={<Loading />}>
         <Overview />
       </Suspense>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         <PaymentList searchParams={searchParams} />
       </Suspense>
     </div>
@@ -38,7 +39,7 @@ async function Overview() {
   ];
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-      <section className="rounded-xl border border-line bg-surface p-5" aria-labelledby="totals-heading">
+      <section className="card p-5" aria-labelledby="totals-heading">
         <h2 id="totals-heading" className="mb-4 font-semibold">
           All time <span className="font-normal text-ink-subtle">· {o.paidCount} paid jobs</span>
         </h2>
@@ -52,7 +53,7 @@ async function Overview() {
           ))}
         </dl>
       </section>
-      <section className="space-y-3 rounded-xl border border-line bg-surface p-5">
+      <section className="space-y-3 card p-5">
         <CommissionForm key={commission.percent} percent={commission.percent} />
         <p className="text-xs text-ink-subtle">
           Last changed {formatDateTime(commission.updatedAt)}
@@ -71,34 +72,24 @@ async function PaymentList({ searchParams }: { searchParams: PageProps<"/payment
 
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap gap-1 border-b border-line" aria-label="Filter by status">
-        {PAYMENT_FILTERS.map((f) => (
-          <Link
-            key={f.value}
-            href={`/payments?filter=${f.value}`}
-            aria-current={f.value === filter.value ? "page" : undefined}
-            className="-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-ink-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:font-medium aria-[current=page]:text-ink">
-            {f.label}
-          </Link>
-        ))}
-      </nav>
+      <FilterTabs tabs={PAYMENT_FILTERS.map((f) => ({ ...f, href: `/payments?filter=${f.value}` }))} current={filter.value} />
 
       {data.items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center text-ink-subtle">
+        <EmptyState>
           No payments here.
-        </p>
+        </EmptyState>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+        <div className="overflow-x-auto card">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-line text-ink-subtle">
+            <thead className="border-b border-line bg-surface-muted text-xs text-ink-subtle">
               <tr>
-                <th className="px-4 py-3 font-medium">Receipt</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Customer</th>
-                <th className="px-4 py-3 font-medium">Worker</th>
-                <th className="px-4 py-3 text-right font-medium">Amount</th>
-                <th className="px-4 py-3 text-right font-medium">Commission</th>
-                <th className="px-4 py-3 font-medium">Paid</th>
+                <th className="px-4 py-2.5 font-medium">Receipt</th>
+                <th className="px-4 py-2.5 font-medium">Status</th>
+                <th className="px-4 py-2.5 font-medium">Customer</th>
+                <th className="px-4 py-2.5 font-medium">Worker</th>
+                <th className="px-4 py-2.5 text-right font-medium">Amount</th>
+                <th className="px-4 py-2.5 text-right font-medium">Commission</th>
+                <th className="px-4 py-2.5 font-medium">Paid</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line-subtle">
@@ -135,25 +126,7 @@ async function PaymentList({ searchParams }: { searchParams: PageProps<"/payment
         </div>
       )}
 
-      {data.totalPages > 1 ? (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-ink-subtle">
-            Page {data.page + 1} of {data.totalPages} · {data.totalItems} payments
-          </span>
-          <div className="flex gap-3">
-            {data.page > 0 ? (
-              <Link href={`/payments?filter=${filter.value}&page=${data.page - 1}`} className="font-medium underline">
-                Previous
-              </Link>
-            ) : null}
-            {data.page + 1 < data.totalPages ? (
-              <Link href={`/payments?filter=${filter.value}&page=${data.page + 1}`} className="font-medium underline">
-                Next
-              </Link>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <Pagination data={data} noun="payments" href={(p) => `/payments?filter=${filter.value}&page=${p}`} />
     </div>
   );
 }

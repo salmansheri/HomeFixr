@@ -9,21 +9,27 @@
 :root {
   color-scheme: light dark;
 
-  /* Neutrals */
-  --canvas: light-dark(#f7f7f8, #0d0d0f);
-  --surface: light-dark(#ffffff, #17171a);
-  --surface-muted: light-dark(#f4f4f5, #1f1f23);
-  --line: light-dark(#e4e4e7, #2a2a2f);
-  --line-subtle: light-dark(#f0f0f2, #222226);
-  --line-strong: light-dark(#d4d4d8, #3a3a40);
-  --ink: light-dark(#18181b, #f4f4f5);
-  --ink-muted: light-dark(#52525b, #a8a8b3);
-  --ink-subtle: light-dark(#6b6b75, #8d8d98);
+  /* Neutrals: a slight cool tint towards the accent */
+  --canvas: light-dark(#f5f7fa, #0c0f14);
+  --surface: light-dark(#ffffff, #151a22);
+  --surface-muted: light-dark(#f0f3f8, #1d232d);
+  --line: light-dark(#e1e6ee, #272e3a);
+  --line-subtle: light-dark(#edf0f5, #1f2631);
+  --line-strong: light-dark(#cbd3df, #394252);
+  --ink: light-dark(#131a26, #eef1f6);
+  --ink-muted: light-dark(#4a5568, #a9b3c3);
+  --ink-subtle: light-dark(#5f6b7e, #8c97a8);
 
-  /* Primary action: near-black on light, near-white on dark */
-  --accent: light-dark(#18181b, #f4f4f5);
-  --accent-hover: light-dark(#3f3f46, #d4d4d8);
-  --accent-ink: light-dark(#ffffff, #18181b);
+  /* Primary action, selection and links: the mobile app's primary blue, deepened for text contrast */
+  --accent: light-dark(#1a63d8, #4c8df6);
+  --accent-hover: light-dark(#1552b5, #6ba2f8);
+  --accent-ink: light-dark(#ffffff, #0b1220);
+  --link: light-dark(#1a5bc4, #7fb0ff);
+  --info-soft: light-dark(#e8f0fd, rgb(76 141 246 / 0.16));
+  --info-soft-ink: light-dark(#174ea6, #a5c7ff);
+
+  /* Second chart series, validated against the accent for colour-blind separation */
+  --chart-2: light-dark(#1f8a5b, #2fa46f);
 
   /* Status */
   --success: light-dark(#15803d, #4ade80);
@@ -33,11 +39,14 @@
   --success-soft-ink: light-dark(#166534, #86efac);
   --success-soft-line: light-dark(#bbf7d0, rgb(34 197 94 / 0.3));
 
+  --warning: light-dark(#d97706, #fbbf24);
   --warning-soft: light-dark(#fffbeb, rgb(245 158 11 / 0.12));
   --warning-soft-ink: light-dark(#92400e, #fcd34d);
   --warning-soft-line: light-dark(#fde68a, rgb(245 158 11 / 0.3));
 
   --danger: light-dark(#b91c1c, #f87171);
+  --danger-solid: #b91c1c;
+  --danger-solid-hover: #991b1b;
   --danger-hover-bg: light-dark(#fef2f2, rgb(239 68 68 / 0.1));
   --danger-soft: light-dark(#fef2f2, rgb(239 68 68 / 0.12));
   --danger-soft-ink: light-dark(#991b1b, #fca5a5);
@@ -68,23 +77,60 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
+  --color-link: var(--link);
+  --color-info-soft: var(--info-soft);
+  --color-info-soft-ink: var(--info-soft-ink);
+  --color-chart-2: var(--chart-2);
   --color-success: var(--success);
   --color-success-solid: var(--success-solid);
   --color-success-solid-hover: var(--success-solid-hover);
   --color-success-soft: var(--success-soft);
   --color-success-soft-ink: var(--success-soft-ink);
   --color-success-soft-line: var(--success-soft-line);
+  --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-warning-soft-ink: var(--warning-soft-ink);
   --color-warning-soft-line: var(--warning-soft-line);
   --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-solid-hover: var(--danger-solid-hover);
   --color-danger-hover-bg: var(--danger-hover-bg);
   --color-danger-soft: var(--danger-soft);
   --color-danger-soft-ink: var(--danger-soft-ink);
   --color-danger-soft-line: var(--danger-soft-line);
 }
 
+@utility card {
+  @apply rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)];
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm outline-none transition-colors hover:border-ink-subtle focus:border-accent focus:ring-3 focus:ring-accent/20 aria-invalid:border-danger;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center rounded-lg border border-transparent px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply bg-accent text-accent-ink enabled:hover:bg-accent-hover [a&]:hover:bg-accent-hover;
+}
+
+@utility btn-secondary {
+  @apply border-line-strong bg-surface text-ink hover:bg-surface-muted;
+}
+
+@utility btn-danger {
+  @apply border-danger/50 text-danger hover:border-danger hover:bg-danger-hover-bg;
+}
+
 @layer base {
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+
   ::selection {
     background: color-mix(in oklab, var(--accent) 22%, transparent);
   }

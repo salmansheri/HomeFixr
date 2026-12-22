@@ -17,7 +17,7 @@ export function CategoryForm({ category, nextSortOrder }: { category?: AdminCate
   const v = state.values;
 
   return (
-    <form key={JSON.stringify(v ?? {})} action={submit} className="space-y-5 rounded-xl border border-line bg-surface p-5" noValidate>
+    <form key={JSON.stringify(v ?? {})} action={submit} className="space-y-5 card p-5" noValidate>
       <Field id="name" label="Name" hint="Shown to customers, for example Plumber." error={f.name}>
         <input
           id="name"
@@ -83,7 +83,7 @@ export function FormFooter({ pending, error, label }: { pending: boolean; error?
     <div className="flex flex-wrap items-center gap-4 border-t border-line-subtle pt-5">
       <button
         disabled={pending}
-        className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50">
+        className="btn btn-primary">
         {pending ? "Saving…" : label}
       </button>
       <Link href="/catalog" className="text-sm font-medium text-ink-muted underline underline-offset-4 hover:text-ink">

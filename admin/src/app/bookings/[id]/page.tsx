@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ApiError, getBooking, getBookingCandidates, type AdminBooking } from "@/lib/api";
 import { formatDateTime, formatInr, formatPhone } from "@/lib/format";
 
+import { BackLink, Loading, Row } from "../../ui";
 import { LiveRefresh } from "../../live-refresh";
 import { actorLabel, BookingBadge, bookingStatusLabel, whenLabel } from "../status";
 import { ManagePanel } from "./manage-panel";
@@ -15,10 +16,8 @@ export const metadata: Metadata = { title: "Booking · HomeFixr Admin" };
 export default function BookingPage({ params }: PageProps<"/bookings/[id]">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link href="/bookings" className="inline-block text-sm text-ink-muted underline-offset-4 hover:underline">
-        ← All bookings
-      </Link>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <BackLink href="/bookings">All bookings</BackLink>
+      <Suspense fallback={<Loading />}>
         <BookingDetail params={params} />
       </Suspense>
     </div>
@@ -56,7 +55,7 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
       <LiveRefresh bookingId={booking.id} />
       <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">{booking.serviceName}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{booking.serviceName}</h1>
           <BookingBadge status={booking.status} />
         </div>
         <p className="text-sm text-ink-muted">
@@ -74,7 +73,7 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
-          <section className="rounded-xl border border-line bg-surface p-5">
+          <section className="card p-5">
             <h2 className="mb-3 font-semibold">Details</h2>
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <Row label="Customer">
@@ -84,7 +83,7 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
               <Row label="Worker">
                 {booking.workerId ? (
                   <>
-                    <Link href={`/workers/${booking.workerId}`} className="underline underline-offset-4">
+                    <Link href={`/workers/${booking.workerId}`} className="text-link underline-offset-4 hover:underline">
                       {booking.workerName ?? "Unnamed"}
                     </Link>
                     {booking.workerPhone ? (
@@ -100,7 +99,7 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
               </Row>
               <Row label="When">{whenLabel(booking.scheduledFor)}</Row>
               <Row label={`Address (${booking.addressLabel.toLowerCase()})`}>
-                <a href={mapUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                <a href={mapUrl} target="_blank" rel="noreferrer" className="text-link underline-offset-4 hover:underline">
                   {booking.addressLine}
                 </a>
               </Row>
@@ -108,7 +107,7 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
             </dl>
           </section>
 
-          <section className="space-y-3 rounded-xl border border-line bg-surface p-5">
+          <section className="space-y-3 card p-5">
             <h2 className="font-semibold">Timeline</h2>
             <ol className="space-y-3 text-sm">
               {booking.timeline.map((e, i) => (
@@ -124,14 +123,14 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
             </ol>
           </section>
 
-          <section className="space-y-3 rounded-xl border border-line bg-surface p-5">
+          <section className="space-y-3 card p-5">
             <h2 className="font-semibold">Dispatch</h2>
             {booking.offers.length === 0 ? (
               <p className="text-sm text-ink-subtle">No worker has been offered this booking.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-ink-subtle">
+                  <thead className="text-xs text-ink-subtle">
                     <tr>
                       <th className="py-2 pr-4 font-medium">Worker</th>
                       <th className="py-2 pr-4 font-medium">Distance</th>
@@ -171,21 +170,12 @@ async function BookingDetail({ params }: { params: PageProps<"/bookings/[id]">["
               canReassign={canReassign}
             />
           ) : (
-            <p className="rounded-xl border border-line bg-surface p-5 text-sm text-ink-muted">
+            <p className="card p-5 text-sm text-ink-muted">
               This booking is {bookingStatusLabel(booking.status).toLowerCase()}. Nothing more to manage.
             </p>
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-ink-subtle">{label}</dt>
-      <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ApiError, getTicket } from "@/lib/api";
 import { formatDateTime, formatPhone } from "@/lib/format";
 
+import { BackLink, Loading, Row } from "../../ui";
 import { TicketActions } from "../forms";
 import { CategoryText, SOURCE_LABEL, TicketBadge } from "../labels";
 
@@ -14,10 +15,8 @@ export const metadata: Metadata = { title: "Ticket · HomeFixr Admin" };
 export default function TicketPage({ params }: PageProps<"/support/[id]">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link href="/support" className="inline-block text-sm text-ink-muted underline-offset-4 hover:underline">
-        ← Support inbox
-      </Link>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <BackLink href="/support">Support inbox</BackLink>
+      <Suspense fallback={<Loading />}>
         <TicketDetail params={params} />
       </Suspense>
     </div>
@@ -36,7 +35,7 @@ async function TicketDetail({ params }: { params: PageProps<"/support/[id]">["pa
     <div className="space-y-6">
       <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">
+          <h1 className="text-2xl font-semibold tracking-tight">
             #{t.number} · <CategoryText category={t.category} source={t.source} />
           </h1>
           <TicketBadge status={t.status} />
@@ -58,7 +57,7 @@ async function TicketDetail({ params }: { params: PageProps<"/support/[id]">["pa
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
-          <section className="rounded-xl border border-line bg-surface p-5">
+          <section className="card p-5">
             <h2 className="mb-3 font-semibold">Details</h2>
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <Row label="From">
@@ -68,19 +67,19 @@ async function TicketDetail({ params }: { params: PageProps<"/support/[id]">["pa
               <Row label="Assigned to">{t.assigneeName ?? <span className="text-ink-subtle">Nobody yet</span>}</Row>
               {t.bookingId ? (
                 <Row label="Booking">
-                  <Link href={`/bookings/${t.bookingId}`} className="underline underline-offset-4">
+                  <Link href={`/bookings/${t.bookingId}`} className="text-link underline-offset-4 hover:underline">
                     Open the booking
                   </Link>
                 </Row>
               ) : null}
               <div className="sm:col-span-2">
-                <dt className="text-ink-subtle">What they said</dt>
-                <dd className="mt-0.5 whitespace-pre-wrap">{t.description}</dd>
+                <dt className="text-xs text-ink-subtle">What they said</dt>
+                <dd className="mt-1 whitespace-pre-wrap">{t.description}</dd>
               </div>
               {t.resolution ? (
                 <div className="sm:col-span-2">
-                  <dt className="text-ink-subtle">Resolution{t.resolvedAt ? `, ${formatDateTime(t.resolvedAt)}` : ""}</dt>
-                  <dd className="mt-0.5 whitespace-pre-wrap">{t.resolution}</dd>
+                  <dt className="text-xs text-ink-subtle">Resolution{t.resolvedAt ? `, ${formatDateTime(t.resolvedAt)}` : ""}</dt>
+                  <dd className="mt-1 whitespace-pre-wrap">{t.resolution}</dd>
                 </div>
               ) : null}
             </dl>
@@ -90,25 +89,16 @@ async function TicketDetail({ params }: { params: PageProps<"/support/[id]">["pa
 
         <div>
           {t.status === "RESOLVED" ? (
-            <p className="rounded-xl border border-line bg-surface p-5 text-sm text-ink-muted">
+            <p className="card p-5 text-sm text-ink-muted">
               Resolved by {t.assigneeName ?? "an admin"}. Nothing more to do.
             </p>
           ) : (
-            <section className="rounded-xl border border-line bg-surface p-5">
+            <section className="card p-5">
               <TicketActions key={t.status} ticketId={t.id} assignedToSomeone={t.assigneeId != null} />
             </section>
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-ink-subtle">{label}</dt>
-      <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }

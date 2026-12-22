@@ -1,5 +1,7 @@
 import type { Actor, BookingStatus } from "@/lib/api";
 
+import { Badge, type Tone } from "../ui";
+
 /** The list's filter tabs. "Open" is everything not finished. */
 export const FILTERS: { value: string; label: string; statuses: BookingStatus[] }[] = [
   { value: "open", label: "Open", statuses: ["REQUESTED", "ACCEPTED", "ON_THE_WAY", "IN_PROGRESS"] },
@@ -18,13 +20,13 @@ const LABEL: Record<BookingStatus, string> = {
   CANCELLED: "Cancelled",
 };
 
-const STYLE: Record<BookingStatus, string> = {
-  REQUESTED: "bg-warning-soft text-warning-soft-ink ring-warning-soft-line",
-  ACCEPTED: "bg-surface-muted text-ink ring-line-strong",
-  ON_THE_WAY: "bg-surface-muted text-ink ring-line-strong",
-  IN_PROGRESS: "bg-surface-muted text-ink ring-line-strong",
-  COMPLETED: "bg-success-soft text-success-soft-ink ring-success-soft-line",
-  CANCELLED: "bg-danger-soft text-danger-soft-ink ring-danger-soft-line",
+const STYLE: Record<BookingStatus, Tone> = {
+  REQUESTED: "warning",
+  ACCEPTED: "info",
+  ON_THE_WAY: "info",
+  IN_PROGRESS: "info",
+  COMPLETED: "success",
+  CANCELLED: "danger",
 };
 
 export function bookingStatusLabel(status: BookingStatus) {
@@ -33,9 +35,7 @@ export function bookingStatusLabel(status: BookingStatus) {
 
 export function BookingBadge({ status }: { status: BookingStatus }) {
   return (
-    <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${STYLE[status]}`}>
-      {LABEL[status]}
-    </span>
+    <Badge tone={STYLE[status]}>{LABEL[status]}</Badge>
   );
 }
 

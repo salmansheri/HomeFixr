@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { themeInitScript } from "@/lib/theme";
 
-import { HeaderAccount } from "./header-account";
-import { ThemeSwitch } from "./theme-switch";
+import { Sidebar } from "./sidebar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,19 +32,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full flex flex-col bg-canvas text-ink">
-        <header className="flex items-center gap-6 border-b border-line bg-surface px-6 py-4">
-          <Link href="/" className="mr-4 font-semibold">
-            HomeFixr Admin
-          </Link>
-          <Suspense>
-            <HeaderAccount />
-          </Suspense>
-          <div className="ml-auto">
-            <ThemeSwitch />
-          </div>
-        </header>
-        <main className="flex-1 p-6">{children}</main>
+      <body className="flex min-h-full flex-col bg-canvas text-ink md:flex-row">
+        <Suspense>
+          <Sidebar />
+        </Suspense>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </body>
     </html>
   );

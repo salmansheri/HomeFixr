@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ApiError, getPayment } from "@/lib/api";
 import { formatDateTime, formatInr, formatPhone } from "@/lib/format";
 
+import { BackLink, Loading, Row } from "../../ui";
 import { LiveRefresh } from "../../live-refresh";
 import { RefundForm } from "../forms";
 import { methodLabel, PaymentBadge } from "../status";
@@ -15,10 +16,8 @@ export const metadata: Metadata = { title: "Payment · HomeFixr Admin" };
 export default function PaymentPage({ params }: PageProps<"/payments/[id]">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link href="/payments" className="inline-block text-sm text-ink-muted underline-offset-4 hover:underline">
-        ← All payments
-      </Link>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <BackLink href="/payments">All payments</BackLink>
+      <Suspense fallback={<Loading />}>
         <PaymentDetail params={params} />
       </Suspense>
     </div>
@@ -43,11 +42,11 @@ async function PaymentDetail({ params }: { params: PageProps<"/payments/[id]">["
       <LiveRefresh bookingId={p.bookingId} />
       <header className="space-y-1">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tabular-nums">{p.receiptNumber}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight tabular-nums">{p.receiptNumber}</h1>
           <PaymentBadge status={p.status} />
         </div>
         <p className="text-sm text-ink-muted">
-          <Link href={`/bookings/${p.bookingId}`} className="underline underline-offset-4">
+          <Link href={`/bookings/${p.bookingId}`} className="text-link underline-offset-4 hover:underline">
             {p.serviceName}
           </Link>
           {p.paidAt ? ` · paid ${formatDateTime(p.paidAt)}` : " · not paid yet"}
@@ -56,7 +55,7 @@ async function PaymentDetail({ params }: { params: PageProps<"/payments/[id]">["
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
-          <section className="rounded-xl border border-line bg-surface p-5">
+          <section className="card p-5">
             <h2 className="mb-3 font-semibold">Money</h2>
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <Row label="Amount">
@@ -88,7 +87,7 @@ async function PaymentDetail({ params }: { params: PageProps<"/payments/[id]">["
                 <div className="text-ink-muted tabular-nums">{formatPhone(p.customerPhone)}</div>
               </Row>
               <Row label="Worker">
-                <Link href={`/payouts/${p.workerId}`} className="underline underline-offset-4">
+                <Link href={`/payouts/${p.workerId}`} className="text-link underline-offset-4 hover:underline">
                   {p.workerName ?? "Unnamed"}
                 </Link>
                 <div className="text-ink-muted tabular-nums">{formatPhone(p.workerPhone)}</div>
@@ -101,7 +100,7 @@ async function PaymentDetail({ params }: { params: PageProps<"/payments/[id]">["
             </dl>
           </section>
 
-          <section className="space-y-3 rounded-xl border border-line bg-surface p-5">
+          <section className="space-y-3 card p-5">
             <h2 className="font-semibold">Refunds</h2>
             {p.refunds.length === 0 ? (
               <p className="text-sm text-ink-subtle">No refunds.</p>
@@ -127,25 +126,16 @@ async function PaymentDetail({ params }: { params: PageProps<"/payments/[id]">["
 
         <div>
           {p.refundable > 0 ? (
-            <section className="rounded-xl border border-line bg-surface p-5">
+            <section className="card p-5">
               <RefundForm key={p.refundable} paymentId={p.id} refundable={p.refundable} online={p.method === "ONLINE"} />
             </section>
           ) : (
-            <p className="rounded-xl border border-line bg-surface p-5 text-sm text-ink-muted">
+            <p className="card p-5 text-sm text-ink-muted">
               {paid ? "Fully refunded. Nothing more to refund." : "Refunds open once the customer has paid."}
             </p>
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-ink-subtle">{label}</dt>
-      <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }

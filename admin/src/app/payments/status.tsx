@@ -1,5 +1,7 @@
 import type { LedgerType, PaymentMethod, PaymentStatus } from "@/lib/api";
 
+import { Badge, type Tone } from "../ui";
+
 export const PAYMENT_FILTERS: { value: string; label: string; statuses: PaymentStatus[] }[] = [
   { value: "all", label: "All", statuses: [] },
   { value: "paid", label: "Paid", statuses: ["PAID"] },
@@ -14,18 +16,16 @@ const LABEL: Record<PaymentStatus, string> = {
   REFUNDED: "Refunded",
 };
 
-const STYLE: Record<PaymentStatus, string> = {
-  DUE: "bg-warning-soft text-warning-soft-ink ring-warning-soft-line",
-  PAID: "bg-success-soft text-success-soft-ink ring-success-soft-line",
-  PARTIALLY_REFUNDED: "bg-surface-muted text-ink ring-line-strong",
-  REFUNDED: "bg-surface-muted text-ink-muted ring-line-strong",
+const STYLE: Record<PaymentStatus, Tone> = {
+  DUE: "warning",
+  PAID: "success",
+  PARTIALLY_REFUNDED: "neutral",
+  REFUNDED: "neutral",
 };
 
 export function PaymentBadge({ status }: { status: PaymentStatus }) {
   return (
-    <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${STYLE[status]}`}>
-      {LABEL[status]}
-    </span>
+    <Badge tone={STYLE[status]}>{LABEL[status]}</Badge>
   );
 }
 

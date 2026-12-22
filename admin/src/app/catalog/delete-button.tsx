@@ -18,7 +18,7 @@ export function DeleteButton({
   const [state, submit, pending] = useActionState<FormState, FormData>(() => action(), {});
 
   return (
-    <section className="space-y-3 rounded-xl border border-line bg-surface p-5" aria-labelledby="delete-heading">
+    <section className="space-y-3 card p-5" aria-labelledby="delete-heading">
       <h2 id="delete-heading" className="font-semibold">
         Delete {what}
       </h2>
@@ -27,7 +27,7 @@ export function DeleteButton({
         <form action={submit} className="flex flex-wrap items-center gap-3">
           <button
             disabled={pending}
-            className="rounded-lg bg-danger px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50">
+            className="btn bg-danger-solid text-white hover:bg-danger-solid-hover">
             {pending ? "Deleting…" : `Yes, delete ${what}`}
           </button>
           <button
@@ -41,7 +41,7 @@ export function DeleteButton({
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="rounded-lg border border-danger px-4 py-2 text-sm font-medium text-danger hover:bg-danger-hover-bg">
+          className="btn btn-danger">
           Delete {what}…
         </button>
       )}

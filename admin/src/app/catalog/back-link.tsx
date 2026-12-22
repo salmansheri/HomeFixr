@@ -1,9 +1,5 @@
-import Link from "next/link";
+import { BackLink as Back } from "../ui";
 
 export function BackLink() {
-  return (
-    <Link href="/catalog" className="inline-block text-sm font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline">
-      ← Catalog
-    </Link>
-  );
+  return <Back href="/catalog">Catalog</Back>;
 }

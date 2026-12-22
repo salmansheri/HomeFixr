@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { listCategories } from "@/lib/api";
 
+import { Loading } from "../../../ui";
 import { BackLink } from "../../back-link";
 import { CategoryForm } from "../../category-form";
 
@@ -12,8 +13,8 @@ export default function NewCategoryPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <BackLink />
-      <h1 className="text-2xl font-semibold">Add category</h1>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <h1 className="text-2xl font-semibold tracking-tight">Add category</h1>
+      <Suspense fallback={<Loading />}>
         <Form />
       </Suspense>
     </div>

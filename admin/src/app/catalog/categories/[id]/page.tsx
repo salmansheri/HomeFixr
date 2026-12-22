@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { listCategories } from "@/lib/api";
 
+import { Loading } from "../../../ui";
 import { deleteCategoryAction } from "../../actions";
 import { BackLink } from "../../back-link";
 import { CategoryForm } from "../../category-form";
@@ -15,7 +16,7 @@ export default function EditCategoryPage({ params }: PageProps<"/catalog/categor
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <BackLink />
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <Suspense fallback={<Loading />}>
         <Editor params={params} />
       </Suspense>
     </div>
@@ -29,7 +30,7 @@ async function Editor({ params }: { params: PageProps<"/catalog/categories/[id]"
   return (
     <>
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">{category.name}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{category.name}</h1>
         <p className="font-mono text-sm text-ink-subtle">{category.slug}</p>
       </div>
       <CategoryForm category={category} />

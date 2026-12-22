@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { ApiError, getWorker, getWorkerLedger } from "@/lib/api";
 import { formatDateTime, formatInr, formatPhone } from "@/lib/format";
 
+import { BackLink, Loading } from "../../ui";
 import { PayoutForm } from "../../payments/forms";
 import { LEDGER_LABEL } from "../../payments/status";
 
@@ -14,10 +15,8 @@ export const metadata: Metadata = { title: "Worker payouts · HomeFixr Admin" };
 export default function WorkerPayoutsPage({ params }: PageProps<"/payouts/[workerId]">) {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <Link href="/payouts" className="inline-block text-sm text-ink-muted underline-offset-4 hover:underline">
-        ← All payouts
-      </Link>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+      <BackLink href="/payouts">All payouts</BackLink>
+      <Suspense fallback={<Loading />}>
         <Ledger params={params} />
       </Suspense>
     </div>
@@ -36,10 +35,10 @@ async function Ledger({ params }: { params: PageProps<"/payouts/[workerId]">["pa
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">{worker.fullName ?? "Unnamed worker"}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{worker.fullName ?? "Unnamed worker"}</h1>
         <p className="text-sm text-ink-muted tabular-nums">
           {formatPhone(worker.phone)} ·{" "}
-          <Link href={`/workers/${workerId}`} className="underline underline-offset-4">
+          <Link href={`/workers/${workerId}`} className="text-link underline-offset-4 hover:underline">
             Worker profile
           </Link>
         </p>
@@ -47,19 +46,19 @@ async function Ledger({ params }: { params: PageProps<"/payouts/[workerId]">["pa
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
-          <section className="rounded-xl border border-line bg-surface p-5">
+          <section className="card p-5">
             <p className="text-sm text-ink-subtle">{b > 0 ? "HomeFixr owes this worker" : b < 0 ? "This worker owes HomeFixr" : "Balance"}</p>
             <p className="mt-0.5 text-3xl font-semibold tabular-nums">{b === 0 ? "Settled" : formatInr(Math.abs(b))}</p>
           </section>
 
-          <section className="space-y-3 rounded-xl border border-line bg-surface p-5">
+          <section className="space-y-3 card p-5">
             <h2 className="font-semibold">Ledger</h2>
             {ledger.entries.length === 0 ? (
               <p className="text-sm text-ink-subtle">No entries yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-ink-subtle">
+                  <thead className="text-xs text-ink-subtle">
                     <tr>
                       <th className="py-2 pr-4 font-medium">When</th>
                       <th className="py-2 pr-4 font-medium">Entry</th>
@@ -100,7 +99,7 @@ async function Ledger({ params }: { params: PageProps<"/payouts/[workerId]">["pa
           </section>
         </div>
 
-        <section className="h-fit rounded-xl border border-line bg-surface p-5">
+        <section className="h-fit card p-5">
           <PayoutForm key={b} workerId={workerId} balance={b} />
         </section>
       </div>

@@ -8,7 +8,7 @@ import { assignAction, type FormState, resolveAction, saveArticleAction } from "
 import { TOPIC_LABEL } from "./labels";
 
 const input =
-  "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 aria-invalid:border-danger";
+  "field";
 
 function Feedback({ state, done }: { state: FormState; done?: string }) {
   if (state.error) {
@@ -33,7 +33,7 @@ export function TicketActions({ ticketId, assignedToSomeone }: { ticketId: strin
       <form action={assign} className="space-y-2">
         <button
           disabled={assigning || resolving}
-          className="rounded-lg border border-line-strong px-4 py-2 text-sm font-medium hover:bg-surface-muted disabled:opacity-50">
+          className="btn btn-secondary">
           {assigning ? "Assigning…" : assignedToSomeone ? "Take over" : "Assign to me"}
         </button>
         <Feedback state={assignState} />
@@ -54,7 +54,7 @@ export function TicketActions({ ticketId, assignedToSomeone }: { ticketId: strin
         />
         <button
           disabled={assigning || resolving}
-          className="rounded-lg bg-accent px-4 py-2 font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50">
+          className="btn btn-primary">
           {resolving ? "Saving…" : "Mark resolved"}
         </button>
         <Feedback state={resolveState} />
@@ -118,7 +118,7 @@ export function ArticleForm({ article }: { article?: KbArticle }) {
         </label>
         <button
           disabled={pending}
-          className="ml-auto rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover disabled:opacity-50">
+          className="ml-auto btn btn-primary">
           {pending ? "Saving…" : article ? "Save" : "Add article"}
         </button>
       </div>

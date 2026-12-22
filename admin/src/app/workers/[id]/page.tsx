@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { ApiError, getWorker } from "@/lib/api";
 import { formatDateTime, formatPhone } from "@/lib/format";
 
+import { BackLink, Loading, Row } from "../../ui";
 import { StatusBadge } from "../status";
 import { ReviewPanel } from "./review-panel";
 
@@ -13,11 +13,9 @@ export const metadata: Metadata = { title: "Worker · HomeFixr Admin" };
 
 export default function WorkerPage({ params }: PageProps<"/workers/[id]">) {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <Link href="/workers" className="inline-block text-sm text-ink-muted underline-offset-4 hover:underline">
-        ← All workers
-      </Link>
-      <Suspense fallback={<p className="text-ink-subtle">Loading…</p>}>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <BackLink href="/workers">All workers</BackLink>
+      <Suspense fallback={<Loading />}>
         <WorkerDetail params={params} />
       </Suspense>
     </div>
@@ -45,7 +43,7 @@ async function WorkerDetail({ params }: { params: PageProps<"/workers/[id]">["pa
         ) : null}
         <div className="space-y-1">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-semibold">{worker.fullName ?? "Unnamed worker"}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{worker.fullName ?? "Unnamed worker"}</h1>
             <StatusBadge status={worker.verificationStatus} />
           </div>
           <p className="text-sm text-ink-muted">
@@ -63,7 +61,7 @@ async function WorkerDetail({ params }: { params: PageProps<"/workers/[id]">["pa
 
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
-          <section className="space-y-2 rounded-xl border border-line bg-surface p-5">
+          <section className="space-y-2 card p-5">
             <h2 className="font-semibold">ID document</h2>
             <p className="text-sm text-ink-muted">Check that the name matches and the document is readable.</p>
             <a href={`/files/${worker.idDocumentId}`} target="_blank" rel="noreferrer" className="block">
@@ -84,7 +82,7 @@ async function WorkerDetail({ params }: { params: PageProps<"/workers/[id]">["pa
           </section>
 
           {worker.photoIds.length > 0 ? (
-            <section className="space-y-3 rounded-xl border border-line bg-surface p-5">
+            <section className="space-y-3 card p-5">
               <h2 className="font-semibold">Work photos</h2>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {worker.photoIds.map((pid) => (
@@ -103,7 +101,7 @@ async function WorkerDetail({ params }: { params: PageProps<"/workers/[id]">["pa
         </div>
 
         <div className="space-y-6">
-          <section className="rounded-xl border border-line bg-surface p-5">
+          <section className="card p-5">
             <h2 className="mb-3 font-semibold">Details</h2>
             <dl className="space-y-3 text-sm">
               <Row label="Skills">{worker.skills.map((s) => s.name).join(", ")}</Row>
@@ -112,7 +110,7 @@ async function WorkerDetail({ params }: { params: PageProps<"/workers/[id]">["pa
               </Row>
               <Row label="Works within">{worker.serviceRadiusKm} km</Row>
               <Row label="Starts from">
-                <a href={mapUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4">
+                <a href={mapUrl} target="_blank" rel="noreferrer" className="text-link underline-offset-4 hover:underline">
                   {worker.baseLatitude.toFixed(5)}, {worker.baseLongitude.toFixed(5)}
                 </a>
               </Row>
@@ -128,15 +126,6 @@ async function WorkerDetail({ params }: { params: PageProps<"/workers/[id]">["pa
           />
         </div>
       </div>
-    </div>
-  );
-}
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-ink-subtle">{label}</dt>
-      <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }

@@ -52,4 +52,4 @@ Still to do:
 
 ## Out of scope for now
 
-Listed in the plan's post-launch backlog: iOS, live worker location tracking, coupons and referrals, subscriptions, warranties, more cities and services, and AI features beyond the support chatbot.
+Listed in the plan's post-launch backlog: iOS, live worker location tracking, coupons and referrals, subscriptions, warranties, more cities and services, and AI features beyond the support chatb
